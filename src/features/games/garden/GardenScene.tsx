@@ -302,7 +302,7 @@ export function GardenScene(p: Props) {
               : <YoungPlant crop={plot.crop} look={stage as never} droop={droop} />}
           </g>}
           {weedy(plot) && !closed && <g transform={`translate(70 ${2 + dy / s})`}><Weed /></g>}
-          {!closed && p.working && !p.canGive &&
+          {!closed && p.working && !p.canGive && (plot.kind === 'crop' || p.sowCrop) &&
             <BedSign bed={i} action={action} crop={plot.kind === 'crop' ? plot.crop : p.sowCrop} />}
         </g>;
       })}
@@ -341,7 +341,7 @@ export function GardenScene(p: Props) {
         const crop = plot.kind === 'crop' ? ' · ' + cropNames[plot.crop][p.lang] : '';
         const label = `${bedName(i + 1)[p.lang]}${crop}: ${state[p.lang]}`;
         return <button key={i} type="button" className={styles.bed} data-bed={i} data-look={closed ? 'closed' : look(plot)}
-          aria-label={label} title={label} style={pct(x, y - 30 * s, 210 * s, 120 * s)}
+          disabled={!p.working || p.canGive} aria-label={label} title={label} style={pct(x, y - 30 * s, 210 * s, 120 * s)}
           onPointerDown={e => bedDown(i, e)} onPointerMove={bedMove} onPointerUp={e => bedUp(i, e)}
           onPointerCancel={() => { pull.current = null; setLift(null); }}
           onClick={e => bedClick(i, e)}>
@@ -409,7 +409,7 @@ export function GardenScene(p: Props) {
           {group.map(tool => {
             const crop = tool.startsWith('seed:') ? tool.slice(5) as Crop : null;
             const name = tool === 'hoe' ? text.hoe : tool === 'can' ? text.can : tool === 'fork' ? text.fork : text.seedOf(cropNames[crop!]);
-            return <button key={tool} type="button" className={styles.item} aria-pressed={p.tool === tool} disabled={!p.working}
+            return <button key={tool} type="button" className={styles.item} aria-pressed={p.tool === tool} disabled={!p.working || p.canGive}
               aria-label={name[p.lang]} title={name[p.lang]} data-tool={tool} data-held={ghost?.tool === tool || undefined}
               onPointerDown={e => toolDown(tool, e)} onPointerMove={toolMove} onPointerUp={toolUp} onPointerCancel={toolCancel}
               onClick={e => { if (e.detail === 0) p.onTool(tool); }}>

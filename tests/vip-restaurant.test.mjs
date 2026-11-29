@@ -1,59 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { cheapest, dishById, dishes, meal, meals, pleases, readLunch, reward, total, verdict } from '../src/features/games/restaurant/model.ts';
+import { addIngredient, emptyKitchen, equip, ingredients, mealFor, meals, prepare, readLunch, readyToServe, serveMeal } from '../src/features/games/restaurant/model.ts';
+import { emptyShop, readLedger } from '../src/features/games/smoothie/model.ts';
 
-test('every meal can make all friends happy within the lunch money', () => {
-  for (const m of meals) {
-    assert.ok(cheapest(m) <= m.budget, `meal ${m.id}: cheapest ${cheapest(m)} > ${m.budget}`);
-    for (const seat of m.seats) assert.ok(dishes.some(d => pleases(d, seat.wants)), `meal ${m.id} ${seat.diner}`);
+test('each ticket can be made from its tray, in order, and served only after preparing the food', () => {
+  for (const meal of meals) {
+    let kitchen = emptyKitchen;
+    for (const item of meal.recipe) {
+      assert.ok(meal.pantry.includes(item) && ingredients[item].th && ingredients[item].en);
+      assert.equal(prepare(meal, kitchen), kitchen);
+      const wrong = meal.pantry.find(x => x !== item);
+      assert.equal(addIngredient(meal, kitchen, wrong), kitchen);
+      kitchen = addIngredient(meal, kitchen, item);
+    }
+    for (const [i,step] of meal.steps.entries()) {
+      assert.equal(kitchen.step, i);
+      assert.equal(kitchen.tool, null);
+      assert.equal(prepare(meal, kitchen), kitchen);
+      assert.equal(equip(meal, kitchen, meal.rack.find(t => t !== step.tool)), kitchen);
+      assert.ok(meal.rack.includes(step.tool));
+      kitchen = equip(meal, kitchen, step.tool);
+      for (let turn = 0; turn < step.turns; turn++) {
+        assert.equal(readyToServe(meal, kitchen), false);
+        kitchen = prepare(meal, kitchen);
+      }
+    }
+    assert.ok(readyToServe(meal, kitchen));
+    assert.equal(prepare(meal, kitchen), kitchen);
   }
 });
-
-test('later meals need the budget: picking any matching dish is not always affordable', () => {
-  const m = meals.at(-1);
-  const priciest = m.seats.reduce((sum, seat) => sum + Math.max(...dishes.filter(d => pleases(d, seat.wants)).map(d => d.price)), 0);
-  assert.ok(priciest > m.budget);
-  assert.equal(cheapest(m), m.budget, 'the last meal is exactly affordable');
-});
-
-test('meals grow from one friend to three and then keep cycling the harder ones', () => {
-  assert.equal(meal(0).seats.length, 1);
-  assert.equal(meal(6).seats.length, 3);
-  for (let i = 7; i < 30; i++) assert.ok(meal(i).seats.length >= 2);
-});
-
-test('wishes are checked one by one', () => {
-  assert.equal(pleases(dishById['spicy-stirfry'], [{ kind: 'mild' }]), false);
-  assert.equal(pleases(dishById['pumpkin-soup'], [{ kind: 'hot' }, { kind: 'has', crop: 'pumpkin' }]), true);
-  assert.equal(pleases(dishById.sandwich, [{ kind: 'big' }]), false);
-  const m = meals[2];
-  assert.deepEqual(verdict(m, ['salad', 'grilled-corn']), [true, false]);
-  assert.deepEqual(verdict(m, ['salad', null]), [true, false]);
-  assert.equal(total(['salad', 'pumpkin-soup']), 9);
-});
-
-test('coins reward saving money and getting it right first time', () => {
-  const m = meals[2];
-  assert.equal(reward(m, 8, 0), 1 + 4);
-  assert.ok(reward(m, 8, 2) < reward(m, 8, 0));
-  assert.equal(reward(m, 99, 99), 1);
-});
-
-test('saves load safely', () => {
-  assert.deepEqual(readLunch(null), { eaten: 0 });
-  assert.deepEqual(readLunch('{"eaten":4}'), { eaten: 4 });
+test('one finished ticket credits one meal and its coins, including an old restaurant save', () => {
+  const legacy = readLunch('{"eaten":4}');
+  const shop = readLedger('{"served":3,"coins":7}');
+  const meal = mealFor(4);
+  assert.equal(serveMeal(shop, legacy.eaten, 4, emptyKitchen), shop);
+  const kitchen = { ...emptyKitchen, added: meal.recipe.length, step: meal.steps.length };
+  const paid = serveMeal(shop, legacy.eaten, 4, kitchen);
+  assert.equal(paid.mealsServed, 5);
+  assert.equal(paid.coins, 7 + meal.coins);
+  assert.equal(paid.earnedCoins, shop.earnedCoins);
+  assert.equal(serveMeal(paid, legacy.eaten, 4, kitchen), paid);
+  assert.deepEqual(readLedger(JSON.stringify(paid)), paid);
+  assert.equal(serveMeal(emptyShop, 0, 1, kitchen), emptyShop);
   assert.deepEqual(readLunch('{bad'), { eaten: 0 });
 });
-
-test('every line has text and a recorded clip', () => {
-  const lines = JSON.parse(readFileSync('src/features/games/restaurant/lines.json', 'utf8'));
-  for (const m of meals) for (const seat of m.seats) {
-    assert.ok(lines.seats[seat.line]?.th, seat.line);
-    assert.ok(existsSync(`public/audio/th/restaurant/${seat.line}.mp3`), seat.line);
-  }
-  for (const diner of ['hadi', 'safi', 'sabir']) for (const key of Object.keys(lines.friend)) {
-    assert.ok(existsSync(`public/audio/th/restaurant/${diner}-${key}.mp3`), diner + key);
-  }
-  for (const key of Object.keys(lines.waiter)) assert.ok(existsSync(`public/audio/th/restaurant/waiter-${key}.mp3`), key);
+test('every cooking ticket cycles back and has a photo, bilingual request and Thai customer voice', () => {
+  const lines = JSON.parse(readFileSync('src/features/games/restaurant/lines.json','utf8'));
+  meals.forEach((meal,i) => {
+    assert.equal(mealFor(i + meals.length), meal);
+    assert.ok(lines[meal.id]?.th && lines[meal.id].en);
+    assert.ok(existsSync('public/games/vip/restaurant/' + meal.id + '.webp'));
+    assert.ok(readFileSync('public/audio/th/restaurant/order-' + meal.id + '.mp3').length > 1000);
+  });
 });

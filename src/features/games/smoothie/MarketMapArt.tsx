@@ -11,7 +11,7 @@ const flowers = [[249,273],[237,281],[431,242],[446,245],[361,359],[374,363],[62
 const waves = [[31,90],[85,58],[208,74],[276,30],[429,44],[522,59],[712,82],[761,134],[26,183],[775,327],[683,419],[715,460],[482,476],[359,498],[102,469],[35,406],[97,114],[328,67],[650,56],[63,493],[544,509],[255,491]];
 
 /** The trail and the shop threshold align with the player's world coordinates. */
-export function MarketMapArt({ garden = false, restaurant = false }: { garden?: boolean; restaurant?: boolean }) {
+export function MarketMapArt({ garden = false, restaurant = false, race = false }: { garden?: boolean; restaurant?: boolean; race?: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
   const paint = (name: string) => `url(#${id(name)})`;
@@ -142,6 +142,13 @@ export function MarketMapArt({ garden = false, restaurant = false }: { garden?: 
 
     <GardenMapArt part="islet"/>
     <RestaurantMapArt/>
+    <g transform="translate(560 590)">
+      <ellipse cy="9" rx="102" ry="48" fill="#bf905b" stroke="#9ce0cd" strokeWidth="9" />
+      <ellipse rx="102" ry="47" fill="#a8d682" stroke="#ffe2a4" strokeWidth="6" />
+      <rect x="-75" y="-32" width="150" height="53" rx="26" fill="none" stroke="#fff1d3" strokeWidth="14"/>
+      <rect x="-75" y="-32" width="150" height="53" rx="26" fill="none" stroke="#53677a" strokeWidth="10"/>
+      <path d="M-55 5v-41m0 0h24l-5 7 5 7h-24" fill="#ffc655" stroke="#294b63" strokeWidth="3"/>
+    </g>
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d={trail} stroke="#91af68" strokeWidth="34"/>
       <path d={trail} stroke="#d7b67c" strokeWidth="30"/>
@@ -208,6 +215,6 @@ export function MarketMapArt({ garden = false, restaurant = false }: { garden?: 
       <path d="M1-123q-1-6-4-8" stroke="#996e44" strokeWidth="2.5" strokeLinecap="round"/>
     </g>
     <use href={`#${id("grass-blades")}`} x="697" y="251"/>
-    <WorldFog garden={garden} restaurant={restaurant} />
+    <WorldFog garden={garden} restaurant={restaurant} race={race} />
   </svg>;
 }

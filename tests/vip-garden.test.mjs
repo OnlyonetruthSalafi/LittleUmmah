@@ -62,6 +62,20 @@ test('harvesting puts the carrot in the basket and the bed needs digging again b
   assert.equal(water(g, 0, now + 99_000).plots[0].water <= WATER_TIME, true);
 });
 
+test('an accepted order only takes seeds still needed after counting planted and packed vegetables', () => {
+  let g = prepareOrder({ ...emptyGarden, delivered: 2 }, 'carrot-2');
+  for (const index of [0, 1, 2]) g = till(g, index);
+  assert.equal(sow(g, 0, 'lettuce', t0), g);
+  g = sow(sow(g, 0, 'carrot', t0), 1, 'carrot', t0);
+  assert.equal(g.plots[1].crop, 'carrot');
+  assert.equal(sow(g, 2, 'carrot', t0), g);
+  const ripe = { ...g.plots[0], growth: growTime.carrot, weed: 'pulled' };
+  const packed = harvest({ ...g, plots: [ripe, ...g.plots.slice(1)] }, 0, t0);
+  const resumed = readGarden(JSON.stringify(packed));
+  assert.equal(resumed.basket.carrot, 1);
+  assert.equal(sow(resumed, 2, 'carrot', t0), resumed);
+});
+
 test('requests go from easy to hard and only ask for owned seeds', () => {
   assert.deepEqual(request(emptyGarden).items, { carrot: 1 });
   for (let delivered = 0; delivered < 30; delivered++) {

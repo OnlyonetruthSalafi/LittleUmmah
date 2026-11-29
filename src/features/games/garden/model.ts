@@ -99,6 +99,10 @@ export function till(garden: Garden, index: number): Garden {
 }
 export function sow(garden: Garden, index: number, crop: Crop, now: number): Garden {
   if (garden.plots[index]?.kind !== 'tilled' || !seeds(garden).includes(crop)) return garden;
+  if (garden.activeOrder) {
+    const lacking = missing(garden, request(garden).items);
+    if (!seedsNeeded(garden.plots.slice(0, openBeds(garden)), lacking).includes(crop)) return garden;
+  }
   return setPlot(garden, index, { kind: 'crop', crop, growth: 0, water: 0, weed: 'none', at: now });
 }
 export function water(garden: Garden, index: number, now: number): Garden {
@@ -160,6 +164,10 @@ export function missing(garden: Garden, wanted: Partial<Basket>): Partial<Basket
 }
 
 export type Tool = 'hoe' | 'can' | 'fork' | `seed:${Crop}`;
+/** A planted vegetable already covers one item on the ticket, even before harvest. */
+export function seedsNeeded(plots: Plot[], lacking: Partial<Basket>): Crop[] {
+  return crops.filter(crop => (lacking[crop] ?? 0) > plots.filter(p => p.kind === 'crop' && p.crop === crop).length);
+}
 type GardenStep =
   | { task: 'sow'; bed: number; tool: Tool; crop: Crop }
   | { task: 'dig' | 'water' | 'weed' | 'harvest' | 'grow' | 'sell'; bed: number; tool?: Tool };
@@ -172,7 +180,7 @@ export function nextGardenStep(plots: Plot[], lacking: Partial<Basket>, sprinkle
   if (weedBed >= 0) return { task: 'weed', bed: weedBed, tool: 'fork' };
   const plantBeds = plots.flatMap((plot, bed) => plot.kind === 'crop' ? [{ plot, bed }] : []);
   const requested = plantBeds.filter(({ plot }) => needed.includes(plot.crop));
-  const seed = needed.find(crop => requested.filter(({ plot }) => plot.crop === crop).length < lacking[crop]!);
+  const [seed] = seedsNeeded(plots, lacking);
   let empty = plots.findIndex(p => p.kind === 'tilled');
   if (empty < 0) empty = plots.findIndex(p => p.kind === 'wild');
   // If every bed holds a different crop, help clear a bed for the requested seed.

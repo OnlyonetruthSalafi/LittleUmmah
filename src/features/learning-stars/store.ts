@@ -2,20 +2,24 @@
 import { useSyncExternalStore } from 'react';
 import { isLastStar, CLOCK_KEY, SETTINGS_KEY, STARS_KEY, TIME_KEY, initial, readState, rollover, earn, startRound, completeRound, tick, visibleInterval, shouldWarn, unlock, clearStars, type State } from './model';
 import { queueVoice } from './voice';
+import { testingGamePage } from '../games/testMode';
 
 const server = initial(0);
+const gameTestState: State = { ...server, settings: { ...server.settings, seeded: true, starsEnabled: false, timeEnabled: false } };
 let cache: State | undefined;
 let failed = false;
 const listeners = new Set<() => void>();
 let notice: 'earned' | 'full' | 'warn' | null = null;
 const emit = () => listeners.forEach(fn => fn());
 export function read() {
+  if (testingGamePage()) return gameTestState;
   if (typeof window === 'undefined') return server;
   try { return { ...readState(localStorage, Date.now()), ...(failed ? { available: false } : {}) }; }
   catch { failed = true; return { ...server, available: false }; }
 }
-function snapshot() { return cache ??= read(); }
+function snapshot() { return testingGamePage() ? gameTestState : (cache ??= read()); }
 function save(next: State, previous: State, probe = false) {
+  if (testingGamePage() || previous === gameTestState) return;
   if (!next.available) { failed = true; cache = next; emit(); return; }
   try {
     // Timer ticks must not overwrite another tab's stars or parental settings.
@@ -32,7 +36,7 @@ function save(next: State, previous: State, probe = false) {
 export function change(fn: (s: State) => State) { const previous = read(); save(fn(previous), previous); }
 function subscribe(fn: () => void) {
   listeners.add(fn);
-  const sync = (e: StorageEvent) => { if (!e.key || e.key === 'lu-settings' || e.key.startsWith('lu-ls-')) { cache = read(); emit(); } };
+  const sync = (e: StorageEvent) => { if (!e.key || e.key === 'lu-settings' || e.key.startsWith('lu-ls-')) { cache = undefined; emit(); } };
   window.addEventListener('storage', sync);
   return () => { listeners.delete(fn); window.removeEventListener('storage', sync); };
 }
@@ -52,6 +56,7 @@ export function awardLesson(id: string) {
   if (result.result !== 'duplicate') announce(result.result);
 }
 export function beginRound(midLevel = false) {
+  if (testingGamePage()) return;
   const previous = read();
   const result = startRound(previous, Date.now(), midLevel); save(result.state, previous, true);
   if (!cache?.available) return undefined;
@@ -69,6 +74,7 @@ export function clearLearningProgress() { change(clearStars); }
  * The synchronous fallback also deduplicates repeated ticks by their timestamp.
  */
 export function trackPlayTime() {
+  if (testingGamePage()) return;
   let last = Date.now();
   let wasVisible = document.visibilityState === 'visible';
   let alive = true;
@@ -76,7 +82,7 @@ export function trackPlayTime() {
     const now = Date.now(), from = last, visible = wasVisible;
     last = now; wasVisible = document.visibilityState === 'visible';
     const run = () => {
-      if (!alive && !flush) return;
+      if ((!alive && !flush) || testingGamePage()) return;
       try {
         const state = read();
         const watermark = Number(localStorage.getItem(CLOCK_KEY) || 0);

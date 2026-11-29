@@ -46,14 +46,7 @@ export function RestaurantMapArt() {
     <path d={islet} transform="translate(0 9)" fill="#c18755" stroke="#f7efcd" strokeWidth="5" />
     <path d={islet} transform="translate(0 3)" fill="#ffe2a4" stroke="#e4c68a" strokeWidth="3" />
     <path d={islet} transform="translate(970 170) scale(.88) translate(-970 -170)" fill="#b4da7e" stroke="#d8dd9a" strokeWidth="4" />
-    <g transform="translate(978 168)">
-      <path d="M-26 0v-22M26 0v-22" stroke="#c8a36e" strokeWidth="4" />
-      <path d="M-34-20 0-40l34 20Z" fill="#fff" stroke="#2aa79a" strokeWidth="3" />
-      <path d="M-34-20h68l-6 6h-56Z" fill="#2aa79a" />
-      <ellipse cx="0" cy="-2" rx="16" ry="6" fill="#e6b87d" stroke="#a47650" strokeWidth="2" />
-      <circle cx="-5" cy="-4" r="3" fill="#f08a2c" /><circle cx="5" cy="-4" r="3" fill="#7cc66a" />
-      <circle cx="0" cy="-34" r="3.5" fill="#f2c454" />
-    </g>
-    <g transform="translate(948 186)"><ellipse rx="10" ry="4" fill="#e6b87d" stroke="#a47650" strokeWidth="1.5" /></g>
+    <ellipse cx="984" cy="181" rx="36" ry="11" fill="#5d704a" opacity=".24"/>
+    <image href="/games/vip/restaurant/pavilion.webp" x="936" y="99" width="92" height="92" aria-hidden="true"/>
   </g>;
 }

@@ -21,6 +21,7 @@ import { GameFullscreenButton, useGameDisplay } from './GameViewport';
 import { GAME_TUTORIALS } from '../data/gameTutorials';
 import { GameTutorial } from './GameTutorial';
 import { RotateGate, usePortraitGate } from './RotateGate';
+import { useGameTestMode } from './useGameTestMode';
 import { puzzleProgressId } from '../data/puzzlePictures';
 import { SHOW_REWARD_STARS } from '@/lib/rewardStars';
 
@@ -52,7 +53,8 @@ export function GameShell({ game, Board }: { game: GameDefinition; Board: Compon
   const tutorial = GAME_TUTORIALS[game.slug];
   // เกมที่บังคับแนวนอน: จอตั้งอยู่ = หยุดทุกอย่าง กลับมาแนวนอนแล้วนับถอยหลังใหม่ให้เด็กตั้งตัวทัน
   const requireWideScreen = !!theme.scenicIntro;
-  const gated = usePortraitGate(!!theme.fullscreen, requireWideScreen);
+  const testMode = useGameTestMode();
+  const gated = usePortraitGate(!testMode && !!theme.fullscreen, requireWideScreen);
   const [wasGated, setWasGated] = useState(false);
   const [countRound, setCountRound] = useState(0);
   if (gated !== wasGated) { setWasGated(gated); if (gated && status === 'playing') { setCounting(true); setCountRound(round => round + 1); } }
@@ -93,6 +95,12 @@ export function GameShell({ game, Board }: { game: GameDefinition; Board: Compon
   return <main className={`gc-world gc-focus${theme.landscapeBoard ? ' gc-landscape' : ''}`} data-game={game.slug} data-status={status}><div className="gc-play-container" inert={gated || locked}>
     <header className="gc-game-header"><BackLink href="/games" label={{ th: t.games.shell.hub, en: sub?.games.shell.hub ?? t.games.shell.hub }} /><h1>{pick(game.title)}{sub && <small lang="en">{pickSub(game.title)!}</small>}</h1>{/* ชื่อปุ่มคงที่ "เสียงเกม" แล้วให้ aria-pressed บอกสถานะ แบบเดียวกับปุ่มเสียงบนหัวเว็บ — จอแคบเหลือปุ่มกลมไอคอนลำโพง */}<button className="ui-pill ui-pill-sm-round gc-sound" onClick={audio.toggle} aria-pressed={audio.enabled} aria-label={t.games.shell.sound}><span className="ui-disc"><SpeakerIcon on={audio.enabled} /></span><span className="ui-label hidden sm:block" aria-hidden="true">{audio.enabled ? t.games.shell.soundOn : t.games.shell.soundOff}{sub && <small lang="en">{audio.enabled ? sub.games.shell.soundOn : sub.games.shell.soundOff}</small>}</span></button><GameFullscreenButton /></header>
     {status === 'idle' && <LearningBalance intro />}
+    {testMode && status === 'idle' && (theme.journey || tutorial || theme.voiceIntro) && <div className="flex flex-wrap items-center justify-center gap-2">
+      {Array.from({ length: levelCount }, (_, i) => <button type="button" className="gc-button" key={i}
+        onClick={() => { setLevel(i + 1); start({ speak: false }); }}>
+        {pick({ th: 'ทดสอบด่าน', en: 'Test level' })} {i + 1}
+      </button>)}
+    </div>}
     {status === 'idle' ? tutorial ? <GameTutorial steps={tutorial} soundOn={audio.enabled && !audio.speechBroken} paused={gated} onDone={() => start({ speak: false })} /> : theme.voiceIntro ? <VoiceIntro paused={gated} game={game} soundOn={audio.enabled} speechBroken={audio.speechBroken} onStart={() => start({ speak: false })} /> : <GameIntro paused={gated || locked} game={game} level={level} onLevel={setLevel} onStart={start} soundOn={audio.enabled} onListen={() => play('voiceInstruction', pick(game.instruction), game.instructionClip ?? `game-${game.slug}`)} pictureId={pictureId} onPicture={setPictureId} /> : status === 'playing' ? <>
       {lastStar && learning.available && learning.settings.starsEnabled && <LastStarBadge />}<div className="gc-progress-row"><span className="gc-progress-level">{t.games.shell.level} {level} {sub && <small lang="en">{sub.games.shell.level} {level}</small>}</span><progress value={progress.done} max={progress.total} aria-label={t.games.shell.progress} /><span>{progress.done} / {progress.total}</span>{SHOW_REWARD_STARS && <span className="gc-progress-reward" aria-hidden="true">★</span>}</div>
       <div className="gc-instruction"><Image className="gc-playing-guide" src={gameAssets.pointer} width={90} height={100} alt="" /><h2 ref={instructionHeading} tabIndex={-1}>{pick(game.instruction)}{sub && <small lang="en">{pickSub(game.instruction)!}</small>}</h2><button className="gc-button" onClick={() => play('voiceInstruction', pick(game.instruction), game.instructionClip ?? `game-${game.slug}`)}>{t.games.shell.listen}{sub && <small lang="en">{sub.games.shell.listen}</small>}</button></div>

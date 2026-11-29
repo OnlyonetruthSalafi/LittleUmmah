@@ -1,3 +1,5 @@
+import { gameStorage } from '../testMode.ts';
+
 export type UserGameProgress = { gameId: string; completedLevels: number[]; highestLevel: number; stars: number; levelStars: Record<string, number>; lastPlayed: string };
 export interface ProgressStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 export interface GameProgressRepository { read(gameId: string): UserGameProgress; complete(gameId: string, level: number, stars: number): UserGameProgress }
@@ -35,4 +37,4 @@ export function createProgressRepository(storage: () => ProgressStorage | undefi
     return result;
   } };
 }
-export const gameProgress = createProgressRepository(() => typeof window === 'undefined' ? undefined : window.localStorage);
+export const gameProgress = createProgressRepository(() => typeof window === 'undefined' ? undefined : gameStorage());

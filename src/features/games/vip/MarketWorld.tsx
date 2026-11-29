@@ -10,7 +10,9 @@ import { Label } from './Labels';
 import { vip } from './content';
 import { nearestTrailPoint, pointOnTrail, stops, type Stop } from './trail';
 import { useShop } from '../smoothie/store';
-import { islandProgress, places, route } from './route';
+import { islandProgress, places } from './route';
+import { useLunch } from '../restaurant/store';
+import { useGameTestMode } from '../components/useGameTestMode';
 import { useGarden } from '../garden/store';
 import styles from './vip.module.css';
 import atlas from './world.module.css';
@@ -37,7 +39,9 @@ export function MarketWorld() {
   const [fogHint, setFogHint] = useState(false);
   const { shop } = useShop();
   const { garden } = useGarden();
-  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins);
+  const { eaten } = useLunch();
+  const testing = useGameTestMode();
+  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins, eaten, testing);
   const isOpen = (stop: Stop) => open.includes(stop);
   const limit = stops[open[open.length - 1]];
   const [fogText, setFogText] = useState(vip.mist);
@@ -171,7 +175,7 @@ export function MarketWorld() {
     </header>
     <div className={atlas.viewport} ref={viewport}>
       <div className={atlas.board} data-overview={overview} ref={board}>
-        <Artwork garden={isOpen('garden')} restaurant={isOpen('restaurant')} />
+        <Artwork garden={isOpen('garden')} restaurant={isOpen('restaurant')} race={isOpen('race')} />
         <button className={atlas.surface} aria-label={vip.mapHelp[lang]} onKeyDown={steer} onKeyUp={e=>releaseArrow(e.key)} onBlur={()=>releaseArrow()} onClick={tap}
           onPointerDown={panStart} onPointerMove={pan} onPointerCancel={() => {drag.current=null;}} />
         <span className={atlas.avatar} aria-hidden="true" style={{left:percentX(point.x),top:percentY(point.y)}}>
@@ -183,19 +187,15 @@ export function MarketWorld() {
             style={{left:percentX(place.pin.x),top:percentY(place.pin.y)}}
             aria-label={locked && goal ? place.name[lang] + ' · ' + goal.hint[lang] : place.name[lang]} onClick={() => visit(place.stop)}>
             {locked && <LockIcon />}<Label text={place.name} />
-            {goal?.stop === place.stop && <span className={atlas.pinCoins} aria-hidden="true"><ShopCoin /> {goal.earned}/{goal.target}</span>}
+            {goal?.stop === place.stop && <span className={atlas.pinCoins} aria-hidden="true">{goal.stop !== 'race' && <ShopCoin />} {goal.earned}/{goal.target}</span>}
           </button>;
         })}
-        {route.soon.map(place => <button key={place.id} className={atlas.shopPin} data-locked style={{left:percentX(place.x),top:percentY(place.y)}}
-          aria-label={place.name[lang] + ' · ' + route.inMist[lang]} onClick={() => { setFogText(route.inMist); setFogHint(true); }}>
-          <LockIcon /><Label text={place.name} />
-        </button>)}
       </div>
     </div>
     <footer className={atlas.hud}>
       <div className={atlas.hint} role="status">
         {goal && !fogHint ? <div className={atlas.goal} data-next-island={goal.stop}>
-          <div className={atlas.goalCount} aria-hidden="true">{goal.earned}/{goal.target}<ShopCoin /></div>
+          <div className={atlas.goalCount} aria-hidden="true">{goal.earned}/{goal.target}{goal.stop !== 'race' && <ShopCoin />}</div>
           <div><Label text={goal.hint} />
             <progress value={goal.earned} max={goal.target} aria-label={goal.hint[lang]} />
           </div>

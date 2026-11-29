@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { FullscreenIcon } from '@/components/icons/FullscreenIcon';
 import { BackLink } from '@/components/ui/BackLink';
+import { GameTestControls } from './GameTestControls';
 import { useSound } from '@/components/sound/SoundProvider';
 import type { Text } from '@/i18n/config';
 import { useDict } from '@/i18n/LocaleProvider';
@@ -44,6 +45,7 @@ export function RotateGate({ back, instruction, expanded, onFullscreen = enterGa
     <h2 id="gc-rotate-title">{t.games.rotate.title}{sub && <small lang="en">{sub.games.rotate.title}</small>}</h2>
     {instruction && <p className="harbor-rotate-help">{pick(instruction)}{sub && <small lang="en">{instruction.en}</small>}</p>}
     <div className="gc-rotate-actions">
+      {process.env.NODE_ENV === 'development' && <GameTestControls/>}
       {(expanded !== undefined || canEnterFullscreen()) && <button type="button" className="gc-button gc-primary" onClick={onFullscreen}>{expanded !== undefined && <FullscreenIcon active={expanded} width={24} height={24} />}{t.games.rotate[label]}{sub && <small lang="en">{sub.games.rotate[label]}</small>}</button>}
       {back ?? <BackLink href="/games" label={{ th: t.games.shell.hub, en: sub?.games.shell.hub ?? t.games.shell.hub }} />}
     </div>

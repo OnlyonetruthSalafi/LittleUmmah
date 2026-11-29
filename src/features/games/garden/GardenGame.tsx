@@ -26,7 +26,7 @@ import { GardenScene, type FriendPose } from './GardenScene';
 import { GardenShop } from './GardenShop';
 import lines from './lines.json';
 import {
-  advance, advanceAll, cropNames, deliver, harvest, look, missing, nextGardenStep, openBeds, prepareOrder, pullWeed, request, seeds, sow, till,
+  advance, advanceAll, cropNames, deliver, harvest, look, missing, nextGardenStep, openBeds, prepareOrder, pullWeed, request, seeds, seedsNeeded, sow, till,
   water, weedy, type Basket, type Crop, type Garden, type Tool,
 } from './model';
 import { updateGarden, useGarden } from './store';
@@ -90,7 +90,9 @@ function Visit({ farm, onHold, onDone, sound }: { farm: Garden; onHold: () => vo
   const plots = farm.plots.map(plot => advance(plot, now, farm.sprinkler));
   const open = openBeds(farm);
   const lacking = missing(farm, order.items);
-  const step = nextGardenStep(plots.slice(0, open), lacking, farm.sprinkler);
+  const openPlots = plots.slice(0, open);
+  const toPlant = seedsNeeded(openPlots, lacking);
+  const step = nextGardenStep(openPlots, lacking, farm.sprinkler);
   const complete = step.task === 'sell';
   const reminding = reminderAt !== null && stage === 'work' && !complete && !lock && !shelf;
   useEffect(() => {
@@ -141,30 +143,34 @@ function Visit({ farm, onHold, onDone, sound }: { farm: Garden; onHold: () => vo
   }, [hint]);
 
   const apply = useCallback((bed: number, used: Tool) => {
-    if (stage !== 'work' || lock) return;
+    if (stage !== 'work' || lock || complete) return;
     const at = Date.now();
     const plot = advance(farm.plots[bed], at, farm.sprinkler);
     let action: ((g: Garden) => Garden) | null = null;
     let effect: keyof typeof sounds = 'tilled';
     let wrong: Text | null = null;
-    if (used === 'hoe') {
+    if (used !== 'fork' && (weedy(plot) || look(plot) === 'ready')) {
+      wrong = weedy(plot) ? text.useForkWeed : text.useForkReady;
+    } else if (used === 'hoe') {
       if (plot.kind === 'wild') action = g => till(g, bed);
       else wrong = { th: 'แปลงนี้พรวนแล้ว', en: 'This bed is already dug' };
-    } else if (used !== 'fork' && used !== 'can' && (look(plot) === 'ready' || weedy(plot))) {
-      wrong = look(plot) === 'ready' ? text.useForkReady : text.useForkWeed;
     } else if (used === 'can') {
       if (plot.kind === 'crop' && look(plot) !== 'ready') { action = g => water(g, bed, at); effect = 'plop'; }
       else wrong = plot.kind === 'crop' ? text.useForkReady : { th: 'ใส่เมล็ดก่อน แล้วค่อยรดน้ำ', en: 'Sow seeds first' };
     } else if (used.startsWith('seed:')) {
       const crop = used.slice(5) as Crop;
       if (plot.kind === 'tilled') {
-        if (!complete && !missing(farm, order.items)[crop]) {
+        if (!lacking[crop]) {
           setCue(null);
           setReminderAt(at);
           if (reminding && !isSpeaking()) repeatRequest();
           return;
         }
         setReminderAt(null);
+        if (!toPlant.includes(crop)) {
+          setCue(text.plantedEnough(cropNames[crop]));
+          return;
+        }
         action = g => sow(g, bed, crop, at);
         effect = 'plop';
       }
@@ -178,7 +184,7 @@ function Visit({ farm, onHold, onDone, sound }: { farm: Garden; onHold: () => vo
     setCue(null);
     sound(effect);
     void updateGarden(g => g.delivered === visitNumber && g.activeOrder === order.id ? action!(advanceAll(g, at)) : g);
-  }, [farm, stage, lock, sound, visitNumber, order, complete, reminding, repeatRequest]);
+  }, [farm, stage, lock, sound, visitNumber, order, complete, lacking, toPlant, reminding, repeatRequest]);
 
   async function accept() {
     if (!talking || exchange !== 'ordering' || accepting.current) return;
@@ -213,7 +219,10 @@ function Visit({ farm, onHold, onDone, sound }: { farm: Garden; onHold: () => vo
     sound('coins');
     setSoldBasket(packed);
     setStage('thanks');
-    if (enabled) playNarration(`/audio/th/garden/${visitor}-thanks.mp3`, { onEnded() {}, onStopped() {}, onFail() {} });
+    if (enabled) {
+      if (lang === 'th') playNarration(`/audio/th/garden/${visitor}-thanks.mp3`, { onEnded() {}, onStopped() {}, onFail() {} });
+      else speakWithSynth(lines.hints.thanks.en);
+    }
     window.setTimeout(onDone, 3200);
   }
 
@@ -243,7 +252,7 @@ function Visit({ farm, onHold, onDone, sound }: { farm: Garden; onHold: () => vo
       </div>
       <GardenScene key={lock ?? 'open'} lang={lang} plots={plots} open={open} sprinkler={farm.sprinkler} working={stage === 'work' && !lock}
         tool={tool} tools={tools} onTool={next => { setTool(next); setCue(null); }} onApply={apply} onBlocked={setCue}
-        guideTool={step.tool} guideBed={step.tool && step.tool === tool ? step.bed : -1} sowCrop={step.task === 'sow' ? step.crop : undefined}
+        guideTool={step.tool} guideBed={step.tool && step.tool === tool ? step.bed : -1} sowCrop={toPlant[0]}
         visitor={visitor} pose={pose} arrived={arrived} onArrival={() => setArrived(true)}
         requestedCrops={reminding ? lacking : undefined}
         soldItems={stage === 'thanks' ? soldBasket : undefined}

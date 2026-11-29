@@ -63,7 +63,7 @@ const clearing = "M81 354C112 345 147 364 179 350C215 334 258 330 283 306C308 28
 
 /** Mist banks are drawn in world coordinates; the revealed area follows the playable route. */
 /** `garden` clears the mist over the bridge and the garden islet once that route is open. */
-export function WorldFog({ garden = false, restaurant = false }: { garden?: boolean; restaurant?: boolean }) {
+export function WorldFog({ garden = false, restaurant = false, race = false }: { garden?: boolean; restaurant?: boolean; race?: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
   const paint = (name: string) => `url(#${id(name)})`;
@@ -85,6 +85,10 @@ export function WorldFog({ garden = false, restaurant = false }: { garden?: bool
         <path d={clearing} fill="black" filter={paint("soft")}/>
         {garden && <path data-fog-cleared="garden" className={atlas.fogClearing} d={gardenClearing} fill="black" filter={paint("soft")}/>}
         {restaurant && <path data-fog-cleared="restaurant" className={atlas.fogClearing} d={restaurantClearing} fill="black" filter={paint("soft")}/>}
+        {race && <g data-fog-cleared="race" className={atlas.fogClearing} filter={paint("soft")}>
+          <path d="M958 190C1012 202 1045 291 1000 357S826 428 756 491S632 611 560 604" fill="none" stroke="black" strokeWidth="130" />
+          <ellipse cx="560" cy="590" rx="150" ry="105" fill="black" />
+        </g>}
       </mask>
       <linearGradient id={id("veil")} x2=".62" y2="1">
         <stop stopColor="#a2bbce"/><stop offset=".4" stopColor="#b7c9d2"/><stop offset=".75" stopColor="#a4bec9"/><stop offset="1" stopColor="#88a7bb"/>

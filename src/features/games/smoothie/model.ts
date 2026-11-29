@@ -29,9 +29,9 @@ export const prices = Object.fromEntries(upgrades.map(u => [u.id, u.price])) as 
 export const decorations: Upgrade[] = ['flowers', 'lantern'];
 
 /** `menuStart` is the cup count when recipes were last added, so the next customer orders the newest recipe. */
-export type Ledger = { served: number; coins: number; earnedCoins: number; menuStart: number } & Record<Upgrade, boolean>;
+export type Ledger = { served: number; coins: number; earnedCoins: number; menuStart: number; races: number; mealsServed: number } & Record<Upgrade, boolean>;
 export const emptyShop: Ledger = {
-  served: 0, coins: 0, earnedCoins: 0, menuStart: 0, berry: false, gold: false, flowers: false, mango: false, lantern: false, bigCup: false, melon: false,
+  served: 0, coins: 0, earnedCoins: 0, menuStart: 0, races: 0, mealsServed: 0, berry: false, gold: false, flowers: false, mango: false, lantern: false, bigCup: false, melon: false,
 };
 export const SAVE_KEY = 'little-ummah:games:smoothie:v1';
 export function readLedger(raw: string | null): Ledger {
@@ -43,7 +43,9 @@ export function readLedger(raw: string | null): Ledger {
       const menuStart = Number.isSafeInteger(v.menuStart) && v.menuStart >= 0 ? v.menuStart : 0;
       // Earlier saves tracked cups, not lifetime receipts. Every cup paid at least five coins.
       const earnedCoins = Number.isSafeInteger(v.earnedCoins) && v.earnedCoins >= 0 ? v.earnedCoins : Math.min(Number.MAX_SAFE_INTEGER, v.served * 5);
-      const shop: Ledger = { ...emptyShop, served: v.served, coins: v.coins, earnedCoins, menuStart };
+      const races = Number.isSafeInteger(v.races) && v.races >= 0 ? v.races : 0;
+      const mealsServed = Number.isSafeInteger(v.mealsServed) && v.mealsServed >= 0 ? v.mealsServed : 0;
+      const shop: Ledger = { ...emptyShop, served: v.served, coins: v.coins, earnedCoins, menuStart, races, mealsServed };
       for (const { id } of upgrades) shop[id] = v[id] === true;
       return shop;
     }

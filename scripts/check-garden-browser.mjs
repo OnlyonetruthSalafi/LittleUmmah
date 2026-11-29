@@ -86,6 +86,12 @@ await tool('seed:carrot').tap(); await bed.tap();
 await task('water');
 await requestSign.waitFor({ state: 'detached' });
 await bedSign('water').locator('image[href$="/watering-can.webp"]').waitFor();
+assert.equal(await page.locator('[data-bed-sign="dig"],[data-bed-sign="sow"]').count(), 0, 'one planted carrot covers the ticket');
+const spareBed = page.locator('[data-bed="1"]');
+await tool('hoe').tap(); await spareBed.tap();
+await tool('seed:carrot').tap(); await spareBed.tap();
+await page.getByRole('status').filter({ hasText: 'ปลูกแครอทครบ' }).waitFor();
+assert.equal(await spareBed.getAttribute('data-look'), 'tilled', 'an extra seed stays out of the soil');
 await tool('can').tap(); await bed.tap();
 await bedSign('grow').waitFor();
 await soundButton.tap();
@@ -103,6 +109,8 @@ while (Date.now() - t0 < 40000) {
     if (out) await page.screenshot({ path: `${out}/weed-sign.png` });
     assert.equal(await packed.count(), 0);
     await soundButton.tap();
+    await tool('can').tap(); await bed.tap();
+    await page.getByRole('status').filter({ hasText: 'หยิบส้อมพรวนมาถอนออกก่อน' }).waitFor();
     await tool('fork').tap(); await bed.tap();
     await sign.waitFor({ state: 'detached' });
   }
@@ -116,6 +124,8 @@ await page.waitForTimeout(400);
 const status1 = await page.locator('[role=status]').first().innerText();
 await task('sell');
 assert.equal(await page.locator('[data-bed-sign]').count(), 0);
+assert.equal(await page.locator('button[data-tool]:enabled, button[data-bed]:enabled').count(), 0);
+assert.equal(await basket.isEnabled(), true);
 if (out) await page.screenshot({ path: `${out}/basket-ready-${w}.png` });
 // Drag the basket onto the friend.
 const b = await page.locator('[data-drag="basket"]').boundingBox(), f = await page.locator('[data-object="friend"]').boundingBox();

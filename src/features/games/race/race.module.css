@@ -1,0 +1,53 @@
+.frame { width: min(940px, 100%); margin: auto; }
+.dashboard { overflow: hidden; background: #fffaf0; border: 3px solid #fffaf0; border-radius: 26px;
+  box-shadow: 0 6px 0 #86b7ae, 0 15px 36px #225c6824; color: #183e46; }
+.scene { position: relative; background: #a9e5dc; }
+.circuit { display: block; width: 100%; max-height: 56svh; background: linear-gradient(#8bdbee 0%, #daf5e7 31%, #9ed47e 32%); }
+.lap { position: absolute; top: 12px; left: 12px; padding: 6px 13px; color: #fff;
+  background: #125961; border: 2px solid #edf9db; border-radius: 15px; font-weight: 800; }
+.console { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px clamp(12px, 3vw, 30px); }
+.nuri { width: clamp(48px, 8vw, 78px); height: auto; }
+.cue { flex: 1 1 160px; display: grid; gap: 4px; line-height: 1.35; }
+.cue strong { font-size: clamp(1rem, 2.3vw, 1.35rem); }
+.count { font-weight: 700; color: #366368; }
+.count small { display: inline; margin-left: 6px; }
+.prize { display: inline-flex; align-items: center; gap: 6px; color: #654618; font-weight: 750; }
+.prize svg { width: 28px; height: 28px; }
+.gates { display: flex; gap: 4px; }
+.gates i { height: 10px; width: clamp(10px, 2.2vw, 24px); border: 2px solid #537575; border-radius: 4px; transform: skew(-12deg); }
+.gates i[data-passed] { background: #147369; }
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 0 12px 16px; }
+.lanes button, .start { min-height: 64px; border-radius: 16px; border: 2px solid #145759;
+  display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  background: #fff; color: #174e54; font-weight: 800; box-shadow: 0 4px 0 #84aba7; }
+.lanes button > span:first-child, .start > span:first-child { font: 800 1.7rem/1 system-ui,sans-serif; }
+.lanes button[data-wrong] { border-style: dashed; background: #fff1dc; color: #73421c; }
+.start { margin: 0 auto 16px; padding: 6px 32px; background: #126763; color: #fff; box-shadow: 0 4px 0 #16484c; }
+@media (max-width: 520px) {
+  .frame .head { display: grid; grid-template-columns: minmax(0,1fr) 64px 64px; gap: 8px; }
+  .head > a { justify-self: start; }
+  .head > div { display: contents; }
+  .frame .head h1 { grid-column: 1; grid-row: 2; text-align: left; }
+  .head > div > div { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+  .gates { flex-basis: 100%; justify-content: center; }
+  .lanes button { flex-direction: column; gap: 1px; padding: 4px 0; }
+  .lap { top: 5px; left: 5px; padding: 3px 8px; font-size: .9rem; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .dashboard { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); align-items: center; }
+  .scene { grid-row: span 2; }
+  .console { padding: 5px 10px; }
+  .nuri { width: 42px; }
+  .gates { display: none; }
+  .lanes { padding: 3px 8px 8px; gap: 4px; }
+  .lanes button { flex-direction: column; gap: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kart { transition: transform .32s ease-out; }
+  .passing { transform-origin: 300px 104px; animation: passGate .65s ease-in forwards; }
+  .lanes button, .start { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lanes button:hover, .start:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #719d99; }
+}
+@keyframes passGate { to { transform: scale(3); opacity: 0; } }

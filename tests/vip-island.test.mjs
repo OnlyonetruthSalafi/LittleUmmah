@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { allRecipes, blocker, collect, customers, emptyShop, menu, needsFruit, readLedger, stocked, ticket, unlock, upgrades } from '../src/features/games/smoothie/model.ts';
 import { nearestTrailPoint, pointOnTrail, stops, trailLength } from '../src/features/games/vip/trail.ts';
+import { courseFor, finishRace, lanes } from '../src/features/games/race/course.ts';
+
+test('each race has a passable lane at every gate and pays once into the existing wallet', () => {
+  const legacy = readLedger('{"served":3,"coins":2}');
+  assert.equal(legacy.races, 0);
+  let shop = legacy;
+  for (let race = 0; race < 4; race++) {
+    const gates = courseFor(race);
+    assert.equal(gates.length, [4, 5, 6, 4][race]);
+    assert.ok(gates.every(lane => lanes.includes(lane)));
+    const paid = finishRace(shop, race);
+    assert.equal(paid.coins, shop.coins + gates.length);
+    assert.equal(paid.earnedCoins, legacy.earnedCoins);
+    assert.equal(finishRace(paid, race), paid);
+    shop = readLedger(JSON.stringify(paid));
+    assert.equal(shop.races, race + 1);
+  }
+});
 
 test('map taps and keyboard travel can reach both trail ends and intermediate stops', () => {
   for (const [x,y] of [[155,385], [285,345], [365,275], [515,310], [630,230]]) {
@@ -12,7 +30,9 @@ test('map taps and keyboard travel can reach both trail ends and intermediate st
   assert.deepEqual(pointOnTrail(-100), {x:155, y:385});
   assert.deepEqual(pointOnTrail(stops.shop), {x:630, y:230});
   assert.deepEqual(pointOnTrail(stops.garden), {x:852, y:290});
-  assert.deepEqual(pointOnTrail(trailLength + 50), {x:958, y:190});
+  assert.deepEqual(pointOnTrail(stops.restaurant), {x:958, y:190});
+  assert.deepEqual(pointOnTrail(trailLength + 50), {x:560, y:604});
+  assert.equal(stops.race, trailLength);
 });
 test('sale and upgrade are credited once, only affordable items can be bought', () => {
   const order = ticket(emptyShop);

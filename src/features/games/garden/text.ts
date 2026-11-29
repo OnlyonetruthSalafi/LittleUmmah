@@ -28,6 +28,7 @@ export const garden = {
   weed: { th: 'ใช้ส้อมพรวนถอนวัชพืช', en: 'Use the fork to pull the weed' },
   harvest: { th: 'ใช้ส้อมพรวนเก็บผักใส่ตะกร้า', en: 'Use the fork to harvest the crop' },
   grow: { th: 'รอสักครู่ ผักกำลังโต', en: 'Watch your plant grow' },
+  plantedEnough: (name: Text): Text => ({ th: `ปลูก${name.th}ครบตามที่เพื่อนขอแล้ว ดูแลต้นที่ปลูกไว้นะ`, en: `You’ve planted enough ${name.en.toLowerCase()} for this order. Tend the plants you have.` }),
   needMore: { th: 'ผักยังไม่ครบ ดูในกล่องคำขอนะ', en: 'Not enough yet. Check the wish list.' },
   locked: { th: 'แปลงนี้ยังไม่เปิด ซื้อแปลงเพิ่มได้ที่ร้านเมล็ดพันธุ์', en: 'This bed is closed. Buy more beds at the seed shop.' },
   shop: { th: 'ร้านเมล็ดพันธุ์', en: 'Seed shop' },

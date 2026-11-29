@@ -21,9 +21,14 @@ export const places: Place[] = [
     enter: { th: 'เข้าร้านอาหาร', en: 'Enter the restaurant' }, walk: { th: 'เดินไปร้านอาหาร', en: 'Walk to the restaurant' },
     arrive: { th: 'ถึงร้านอาหารแล้ว', en: 'You’re at the restaurant' },
     pin: { x: 968, y: 106 }, hit: [915, 115, 1025, 215] },
+  { stop: 'race', name: { th: 'สนามแข่งรถ', en: 'Race track' }, href: '/games/vip/race',
+    enter: { th: 'เข้าสนามแข่ง', en: 'Enter the race track' }, walk: { th: 'เดินไปสนามแข่ง', en: 'Walk to the race track' },
+    arrive: { th: 'ถึงสนามแข่งรถแล้ว', en: 'You’re at the race track' },
+    pin: { x: 560, y: 536 }, hit: [470, 545, 652, 635] },
 ];
-export type IslandGoal = { stop: 'garden' | 'restaurant'; earned: number; target: number; hint: Text };
-export function islandProgress(smoothieCoins: number, gardenCoins: number): { open: Stop[]; goal?: IslandGoal } {
+export type IslandGoal = { stop: Exclude<Stop, 'shop'>; earned: number; target: number; hint: Text };
+export function islandProgress(smoothieCoins: number, gardenCoins: number, meals: number, testing = false): { open: Stop[]; goal?: IslandGoal } {
+  if (process.env.NODE_ENV === 'development' && testing) return { open: places.map(p => p.stop) };
   if (smoothieCoins < gardenTarget) {
     const left = gardenTarget - smoothieCoins;
     return { open: ['shop'], goal: { stop: 'garden', earned: smoothieCoins, target: gardenTarget,
@@ -34,13 +39,7 @@ export function islandProgress(smoothieCoins: number, gardenCoins: number): { op
     return { open: ['shop', 'garden'], goal: { stop: 'restaurant', earned: gardenCoins, target: restaurantTarget,
       hint: { th: `ขายผักอีก ${left} เหรียญเพื่อเปิดร้านอาหาร`, en: `Earn ${left} more ${left === 1 ? 'coin' : 'coins'} selling vegetables to open the restaurant` } } };
   }
-  return { open: ['shop', 'garden', 'restaurant'] };
+  if (meals < 1) return { open: ['shop', 'garden', 'restaurant'], goal: { stop: 'race', earned: meals, target: 1,
+    hint: { th: 'เสิร์ฟอาหารให้เพื่อน 1 มื้อเพื่อเปิดสนามแข่ง', en: 'Serve one meal to open the race track' } } };
+  return { open: ['shop', 'garden', 'restaurant', 'race'] };
 }
-
-export const route: { inMist: Text; soon: { id: string; name: Text; x: number; y: number }[] } = {
-  inMist: { th: 'ที่นี่ยังซ่อนอยู่ในหมอก เร็วๆ นี้จะเปิดให้สำรวจ', en: 'Still hidden in the mist. Coming soon.' },
-  /** Places still in the mist, shown as locked signs so the child knows the island keeps going. */
-  soon: [
-    { id: 'race', name: { th: 'สนามแข่งรถ', en: 'Race track' }, x: 560, y: 560 },
-  ],
-};

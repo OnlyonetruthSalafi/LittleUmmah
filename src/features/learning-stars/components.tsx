@@ -9,6 +9,7 @@ import { LS } from './content';
 import { giveStars, trackPlayTime, unlockTime, useLearningState, useNotice } from './store';
 import { starsOut, timeLocked } from './model';
 import { queueVoice } from './voice';
+import { GameTestControls } from '../games/components/GameTestControls';
 import { CATEGORIES } from '@/lib/categories';
 import './learning-stars.css';
 
@@ -48,6 +49,7 @@ export function LockScreen({ reason, onClose }: { reason: 'time' | 'stars'; onCl
     <Image className="ls-robot" src="/Character/read.webp" width={160} height={160} alt="" />
     <h2 id="ls-lock-title" ref={heading} tabIndex={-1}><Copy text={reason === 'time' ? LS.time : LS.empty} /></h2>
     <p><Copy text={reason === 'time' ? LS.timeHelp : LS.emptyHelp} /></p>
+    {process.env.NODE_ENV === 'development' && <GameTestControls/>}
     <LearnChoices /><div className="ls-actions"><button className="ls-button" onClick={() => setGate(true)}><Copy text={LS.parents} /></button></div>
     {parent && <div className="ls-actions">{reason === 'stars' ? <><GatedAction action={() => action(() => giveStars(1))}><Copy text={LS.addOne} /></GatedAction><GatedAction action={() => action(() => giveStars(3))}><Copy text={LS.addThree} /></GatedAction></> : <>{([15,30,'day'] as const).map(n => <GatedAction key={n} action={() => action(() => unlockTime(n))}><Copy text={n === 15 ? LS.add15 : n === 30 ? LS.add30 : LS.day} /></GatedAction>)}</>}<LocaleLink href="/parents/settings" className="ls-button"><Copy text={LS.settings} /></LocaleLink></div>}
   </div></div>{gate && <ParentGate onClose={() => setGate(false)} onPass={() => { setGate(false); setParent(true); }} />}</>;

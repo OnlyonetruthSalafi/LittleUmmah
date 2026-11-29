@@ -1394,5 +1394,7 @@
   "public/Character/friends/hadi-wait.png": "133a4e4880ddadce4cbf1882a84d03dbcd2ec2e603d5dbe509b094fbcc62a8cb",
   "public/Character/friends/sabir-wait.png": "78bd22d78ed401391d00f2df364c807a9820c7d0ba7f5bf506aac2c6df8ee18f",
   "public/Character/friends/safi-wait.png": "cd82b1a183fa52dffeef7ec7f1a44781a427c285b5af3d5c63228a3debf4d87a",
-  "public/games/vip/garden/hand-fork.png": "de261ac6da07f1286c5260ea3e258de7ba4f621e26c5bc88d48ea2c1510c832e"
+  "public/games/vip/garden/hand-fork.png": "de261ac6da07f1286c5260ea3e258de7ba4f621e26c5bc88d48ea2c1510c832e",
+  "public/games/vip/restaurant/pavilion.png": "7c13ace9bb2dea9a13aed45aba2dabc67bf92a0180229d86a9162f1e8e53e8e0",
+  "public/games/vip/restaurant-bg/service-counter.png": "164a85c4d91cbd2f9281682f241d7525f8d0e43510dc3c78ca20d34ed5a4cf68"
 }

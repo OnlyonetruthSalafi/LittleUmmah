@@ -1,5 +1,6 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { gameStorage } from '../testMode';
 import { readLedger, SAVE_KEY, type Ledger } from './model';
 
 const changed = 'lu-smoothie-change';
@@ -7,7 +8,7 @@ let memory: string | null = null;
 let temporary = false;
 function snapshot() {
   if (!temporary) {
-    try { return window.localStorage.getItem(SAVE_KEY); }
+    try { return gameStorage().getItem(SAVE_KEY); }
     catch { temporary = true; }
   }
   return memory;
@@ -30,7 +31,7 @@ export async function updateShop(change: (shop: Ledger) => Ledger) {
     if (next === current) return false;
     memory = JSON.stringify(next);
     if (!temporary) {
-      try { window.localStorage.setItem(SAVE_KEY, memory); }
+      try { gameStorage().setItem(SAVE_KEY, memory); }
       catch { temporary = true; }
     }
     window.dispatchEvent(new Event(changed));

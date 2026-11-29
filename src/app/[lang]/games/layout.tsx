@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { GameTestControls } from '@/features/games/components/GameTestControls';
 import '@/features/games/games.css';
 import '@/features/games/interiors.css';
 import '@/features/games/memory.css';
@@ -14,4 +15,6 @@ import '@/features/games/balance-scale.css';
 import '@/features/games/block-builders.css';
 import '@/features/games/color-harbor.css';
 import '@/features/games/landscape-play.css';
-export default function GamesLayout({ children }: { children: ReactNode }) { return children; }
+export default function GamesLayout({ children }: { children: ReactNode }) {
+  return <>{process.env.NODE_ENV === 'development' && <GameTestControls links/>}{children}</>;
+}
