@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep the locale rewrite internal even when next start binds to a loopback IP.
+  async rewrites() {
+    return [
+      { source: "/", destination: "/th" },
+      {
+        source: "/:path((?!en(?:/|$)|th(?:/|$)|api(?:/|$)|_next(?:/|$)|.*\\.[a-zA-Z0-9]+$).+)",
+        destination: "/th/:path",
+      },
+    ];
+  },
   async headers() {
     // Static App Router pages contain inline bootstrap scripts; games use inline
     // styles for scene coordinates. All fonts, images and audio are self-hosted.

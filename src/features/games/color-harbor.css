@@ -29,6 +29,10 @@
 .harbor-brief p { max-width: 36ch; font-size: clamp(16px, 1.65vw, 24px); line-height: 1.4; }
 .harbor-brief p small { margin-top: .3em; }
 .harbor-levels, .harbor-actions { display: flex; align-items: center; gap: 10px; }
+@media (orientation: portrait) {
+  .harbor-intro { grid-template-columns: minmax(0, 1fr); }
+  .harbor-levels { min-width: 0; flex-wrap: wrap; }
+}
 .harbor-level { min-width: 64px; min-height: 64px; padding: 4px 12px; border: 2px solid #8eac9c;
   border-radius: 17px; background: #fffaf0; box-shadow: 0 3px 0 #8eac9c; font-size: 18px; font-weight: 800; }
 .harbor-level[aria-pressed='true'] { background: #205b60; color: white; border-color: #17454d; box-shadow: 0 3px 0 #17454d; }

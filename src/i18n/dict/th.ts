@@ -210,6 +210,9 @@ export const th = {
       sayPrompt: "ตาหนูแล้ว! พูดว่า {word}"
     },
     film: {
+      loading: "กำลังโหลด",
+      loadError: "โหลดวิดีโอไม่สำเร็จ",
+      retry: "ลองอีกครั้ง",
       fullscreen: "เต็มจอแนวนอน",
       exitFullscreen: "ออกจากเต็มจอ",
       rotate: "หมุนเครื่องเป็นแนวนอนเพื่อดูภาพใหญ่",

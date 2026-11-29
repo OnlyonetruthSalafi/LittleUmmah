@@ -17,7 +17,7 @@ import { fontClasses } from "../fonts";
 
 /*
   root layout อยู่ใต้ [lang] เพื่อให้ <html lang> ตรงกับภาษาของหน้า (คู่มือ Next: guides/internationalization)
-  ไทยไม่มี prefix ใน URL — src/proxy.ts rewrite /learn ไปที่ /th/learn ภายใน
+  ไทยไม่มี prefix ใน URL — next.config.ts rewrite /learn ไปที่ /th/learn ภายใน
   /en ยังไม่เปิดให้คนทั่วไป (เนื้อหาอังกฤษยังไม่ครบ) จึงสั่ง noindex ไว้ก่อน
 */
 export function generateStaticParams() {

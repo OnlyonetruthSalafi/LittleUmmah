@@ -12,6 +12,7 @@ import { ArrowLeftIcon } from "@/components/icons/ArrowLeftIcon";
 import { SpeakerIcon } from "@/components/icons/SpeakerIcon";
 import { StarIcon } from "@/components/icons/StarIcon";
 import { useSound } from "@/components/sound/SoundProvider";
+import { chooseAge, useAge } from "@/components/learn/AgePreference";
 import { playNarration, speakWithSynth, stopAllSpeech } from "@/lib/speech";
 
 import { CHEER_COUNT, LETTER_ROW, type AgeGroupId, type ClassStep, type ClassUnit } from "../data/classroom";
@@ -128,25 +129,6 @@ const GROUPS: { id: AgeGroupId; name: Text }[] = [
 const BUTTON =
   "shadow-soft hover:shadow-float inline-flex min-h-16 items-center justify-center gap-2 rounded-full px-6 text-lg font-bold transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98] motion-safe:active:duration-75";
 
-/*
-  หน้า /kids และ /juniors ลิงก์มาที่ /learn/languages#kids และ #juniors (ดู IslandPicker)
-  ห้องเรียนจึงต้องเปิดตรงช่วงวัยที่เด็กกดมา ไม่ใช่เริ่มที่ 3–6 ปีเสมอ
-  อ่านผ่าน useSyncExternalStore เพราะ location เป็นระบบภายนอกของ React
-  และ server snapshot ต้องเป็น "kids" เสมอ ไม่งั้น HTML ที่ prerender ไว้จะไม่ตรงกับตอน hydrate
-*/
-function subscribeHash(onChange: () => void) {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-}
-
-function getHashGroup(): AgeGroupId {
-  return window.location.hash === "#juniors" ? "juniors" : "kids";
-}
-
-function getHashGroupOnServer(): AgeGroupId {
-  return "kids";
-}
-
 function useCourseDict(config: Course) {
   const d = useDict();
   return useMemo(() => {
@@ -158,10 +140,7 @@ function useCourseDict(config: Course) {
 
 export function Classroom({ intro, config = COURSES.arabic }: { intro: Text; config?: Course }) {
   const { t, sub, pick, pickSub } = useCourseDict(config);
-  const hashGroup = useSyncExternalStore(subscribeHash, getHashGroup, getHashGroupOnServer);
-  /** null = ยังไม่ได้กดเลือกเอง ให้ยึดตาม anchor ที่ลิงก์มา */
-  const [chosen, setChosen] = useState<AgeGroupId | null>(null);
-  const group = chosen ?? hashGroup;
+  const group = useAge() ?? "kids";
   /** ชุด/หมวดที่กำลังเรียน แยกตามช่วงวัย เปลี่ยนวัยแล้วกลับมาจะยังอยู่ชุดเดิม */
   const [unitByGroup, setUnitByGroup] = useState<Record<AgeGroupId, number>>({ kids: 0, juniors: 0 });
   const units = config.units[group];
@@ -203,7 +182,7 @@ export function Classroom({ intro, config = COURSES.arabic }: { intro: Text; con
               type="button"
               id={g.id}
               aria-pressed={active}
-              onClick={() => setChosen(g.id)}
+                onClick={() => chooseAge(g.id)}
               className={`${BUTTON} scroll-mt-4 ${active ? "bg-brand-blue text-cloud" : "bg-cloud text-ink"}`}
             >
               {pick(g.name)}

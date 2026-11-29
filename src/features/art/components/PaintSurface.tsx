@@ -1,35 +1,37 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, type PointerEvent } from 'react';
+import { forwardRef, useLayoutEffect, useImperativeHandle, useRef, type PointerEvent } from 'react';
 import { useDict } from '@/i18n/LocaleProvider';
 import type { ArtPicture } from '../data';
 import { PAINT_WIDTH, PAINT_HEIGHT, picturePoint, interpolate, type Point } from '../paint';
-import { PaintRenderer } from './paint-renderer';
+import { PaintRenderer, type PaintDraft } from './paint-renderer';
 
 export type PaintSurfaceHandle = {
+  takeDraft: () => PaintDraft | undefined;
   undo: () => void; end: () => void; isPainting: () => boolean;
   fromTray: (event: PointerEvent<HTMLElement>, color: string) => boolean;
   move: (event: PointerEvent<HTMLElement>) => void;
   release: (event: PointerEvent<HTMLElement>) => void;
 };
 type Props = {
+  draft?: PaintDraft;
   picture: ArtPicture; color: string; readOnly: boolean;
   onHistory: (count: number) => void; onBrush: (point: Point | null) => void;
 };
 
-export const PaintSurface = forwardRef<PaintSurfaceHandle, Props>(function PaintSurface({ picture, color, readOnly, onHistory, onBrush }, ref) {
+export const PaintSurface = forwardRef<PaintSurfaceHandle, Props>(function PaintSurface({ picture, draft, color, readOnly, onHistory, onBrush }, ref) {
   const { pick } = useDict();
   const surface = useRef<HTMLCanvasElement>(null), lines = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<PaintRenderer | null>(null);
   const pointer = useRef<number | null>(null);
   const capture = useRef<HTMLElement | null>(null);
   const pending = useRef<{ previous: Point; color: string } | null>(null);
-  const sequence = useRef(1);
-  useEffect(() => {
-    const engine = new PaintRenderer(picture, surface.current!, lines.current!);
+  const sequence = useRef((draft?.history.at(-1)?.seed ?? 0) + 1);
+  useLayoutEffect(() => {
+    const engine = new PaintRenderer(picture, surface.current!, lines.current!, draft);
     renderer.current = engine;
     return () => { engine.dispose(); renderer.current = null; };
-  }, [picture]);
+  }, [picture, draft]);
 
   const end = () => {
     const id = pointer.current; pointer.current = null;
@@ -39,6 +41,7 @@ export const PaintSurface = forwardRef<PaintSurfaceHandle, Props>(function Paint
     renderer.current?.end(); onHistory(renderer.current?.history.length ?? 0); onBrush(null);
   };
   useImperativeHandle(ref, () => ({
+    takeDraft: () => renderer.current?.takeDraft(),
     undo: () => { end(); renderer.current?.undo(); onHistory(renderer.current?.history.length ?? 0); }, end,
     isPainting: () => pointer.current !== null,
     fromTray: (event, selectedColor) => {

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { getAgeSnapshot, getAgeServerSnapshot, subscribeAge, setAge, refreshAge, parseAge } from "@/lib/ageStore";
+import { getAgeSnapshot, getAgeServerSnapshot, subscribeAge, setAge, refreshAge, parseAge, type Age } from "@/lib/ageStore";
 
 function subscribeDisplay(listener: () => void) {
   const unsubscribe = subscribeAge(listener);
@@ -19,6 +19,11 @@ export function applyAge() {
   if (age) document.documentElement.dataset.age = age;
   else delete document.documentElement.dataset.age;
   window.dispatchEvent(new Event("lu-age-display"));
+}
+
+export function chooseAge(age: Age) {
+  if (parseAge(location.hash.slice(1))) history.replaceState(history.state, "", `#${age}`);
+  setAge(age);
 }
 
 /** Runs on soft navigation as well as direct entry; hash never overwrites the saved choice. */

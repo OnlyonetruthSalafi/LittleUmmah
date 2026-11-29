@@ -5,6 +5,12 @@ const SCALE = PAINT_WIDTH / 400;
 const canvas = () => { const c = document.createElement('canvas'); c.width = PAINT_WIDTH; c.height = PAINT_HEIGHT; return c; };
 const context = (c: HTMLCanvasElement) => c.getContext('2d')!;
 
+export type PaintDraft = {
+  committed: HTMLCanvasElement;
+  baked?: HTMLCanvasElement;
+  history: PaintStroke[];
+};
+
 /** Owns raster caches, never reads pixels in the drawing loop. */
 export class PaintRenderer {
   readonly paths: Path2D[];
@@ -17,8 +23,9 @@ export class PaintRenderer {
   active: PaintStroke | null = null;
   private stamp: HTMLCanvasElement | null = null;
   private raf = 0;
+  private hasBakedPaint = false;
 
-  constructor(readonly picture: ArtPicture, readonly surface: HTMLCanvasElement, readonly lines: HTMLCanvasElement) {
+  constructor(readonly picture: ArtPicture, readonly surface: HTMLCanvasElement, readonly lines: HTMLCanvasElement, draft?: PaintDraft) {
     this.paths = picture.regions.map(region => new Path2D(region.d));
     const ctx = context(lines);
     // React StrictMode sets effects up twice on the same DOM canvas in development.
@@ -30,6 +37,22 @@ export class PaintRenderer {
       ctx.globalCompositeOperation = 'source-over'; ctx.stroke(path);
     }
     if (picture.lines) ctx.stroke(new Path2D(picture.lines));
+    if (draft) {
+      context(this.committed).drawImage(draft.committed, 0, 0);
+      if (draft.baked) {
+        context(this.baked).drawImage(draft.baked, 0, 0);
+        this.hasBakedPaint = true;
+      }
+      this.history = [...draft.history];
+      this.render();
+    }
+  }
+
+  // Transfer the two paint layers and undo stack when this board is about to unmount.
+  takeDraft(): PaintDraft | undefined {
+    this.end();
+    if (!this.history.length && !this.hasBakedPaint) return;
+    return { committed: this.committed, baked: this.hasBakedPaint ? this.baked : undefined, history: this.history };
   }
 
   hit(point: Point) {
@@ -112,7 +135,10 @@ export class PaintRenderer {
     this.clip(); context(this.committed).drawImage(this.clipped, 0, 0);
     const { history, baked } = pushHistory(this.history, this.active);
     this.history = history; this.active = null;
-    if (baked) this.replay(baked, this.baked);
+    if (baked) {
+      this.replay(baked, this.baked);
+      this.hasBakedPaint = true;
+    }
     this.render();
   }
 

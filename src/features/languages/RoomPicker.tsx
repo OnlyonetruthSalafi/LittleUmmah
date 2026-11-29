@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useSyncExternalStore } from "react";
+import { useAge } from "@/components/learn/AgePreference";
 import { Noto_Sans_Bengali } from "next/font/google";
 import { LocaleLink as Link, useDict } from "@/i18n/LocaleProvider";
 import { ChevronRightIcon } from "@/components/icons/ChevronRightIcon";
@@ -15,15 +15,10 @@ const rooms = [
   { id: "thai", script: "ก ข ค", lang: "th", dir: "ltr", font: "font-body" },
   { id: "arabic", script: "ا ب ت", lang: "ar", dir: "rtl", font: "" },
 ] as const;
-function subscribeHash(fn: () => void) {
-  window.addEventListener("hashchange", fn);
-  return () => window.removeEventListener("hashchange", fn);
-}
-function readHash() { return window.location.hash === "#juniors" ? "#juniors" : "#kids"; }
 
 export function RoomPicker() {
   const { t, sub } = useDict();
-  const hash = useSyncExternalStore(subscribeHash, readHash, () => "#kids");
+  const age = useAge() ?? "kids";
   return (
     <section className="language-picker" aria-labelledby="language-heading">
       <header className="language-welcome">
@@ -39,7 +34,7 @@ export function RoomPicker() {
       <div className="language-hall">
         <ul className="language-open">
           {rooms.map((room) => <li key={room.id}>
-            <Link href={`/learn/languages/${room.id}${hash}`} data-room={room.id} className="language-room group motion-safe:active:scale-[0.98] motion-safe:active:duration-75">
+            <Link href={`/learn/languages/${room.id}#${age}`} data-room={room.id} className="language-room group motion-safe:active:scale-[0.98] motion-safe:active:duration-75">
               <span className="language-room-art">
                 <Image src="/languages/school.webp" alt="" width={1024} height={1024} sizes="(max-width: 639px) 160px, (max-width: 1023px) 30vw, 360px" className="language-school motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.03]" priority />
               </span>

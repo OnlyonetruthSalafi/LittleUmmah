@@ -29,7 +29,7 @@ import { useFilmFullscreen } from "../useFilmFullscreen";
   - ปิดเสียงทั้งเว็บอยู่ = เล่นแบบไม่มีเสียง · สลับแท็บ = พักเอง
   - ดาว: ดูจนจบโดยดูจริงอย่างน้อย 90% ของเรื่อง (ข้ามไปท้ายเรื่องไม่นับ)
 */
-type Status = "idle" | "playing" | "paused" | "turn" | "ended";
+type Status = "idle" | "loading" | "playing" | "paused" | "turn" | "ended" | "error";
 
 /* ภาพถ่ายสัตว์จริง: เด็กกด "ดูต่อ" เองได้ หรือรอให้นับถอยหลังจบแล้วเล่นต่อเอง (เจ้าของโปรเจกต์สั่ง 13 พ.ย. 2026) */
 const PHOTO_WAIT = 6;
@@ -83,14 +83,21 @@ export function FilmLesson({
     return () => window.clearTimeout(timer);
   }, [expanded, status, activity]);
 
+  const requestPlayback = useCallback((v: HTMLVideoElement) => {
+    v.muted = !getSoundSnapshot();
+    v.play().catch((error: DOMException) => {
+      if (error.name === "AbortError" || !v.isConnected) return;
+      setStatus(error.name === "NotAllowedError" ? "paused" : "error");
+    });
+  }, []);
+
   useEffect(() => {
     stopAllSpeech();
     dialogRef.current?.showModal();
     const v = videoRef.current;
     if (!v) return;
-    v.muted = !getSoundSnapshot();
-    if (!getReducedMotion()) v.play().catch(() => setStatus("paused"));
-  }, [videoRef]);
+    if (!getReducedMotion()) requestPlayback(v);
+  }, [videoRef, requestPlayback]);
 
   // คำบรรยาย: ฟังการเปลี่ยนบรรทัดแล้ววาดเองใต้ภาพ (ตัวใหญ่ อ่านง่าย มีชื่อผู้พูด)
   useEffect(() => {
@@ -150,13 +157,21 @@ export function FilmLesson({
   const play = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.muted = !getSoundSnapshot();
+    if (status === "error") {
+      turnsDone.current.clear();
+      setTurn(-1);
+      setLeft(PHOTO_WAIT);
+      setProgress(0);
+      setLine(null);
+      setStatus("loading");
+      v.load();
+    }
     if (status === "ended") {
       turnsDone.current.clear();
       v.currentTime = 0;
     }
-    v.play().catch(() => {});
-  }, [status, videoRef]);
+    requestPlayback(v);
+  }, [status, videoRef, requestPlayback]);
 
   const saidIt = () => {
     const v = videoRef.current;
@@ -164,7 +179,7 @@ export function FilmLesson({
     v.currentTime = film.turns[turn].resumeAt;
     setTurn(-1);
     setLeft(PHOTO_WAIT);
-    v.play().catch(() => {});
+    requestPlayback(v);
   };
 
   const back = () => {
@@ -207,7 +222,12 @@ export function FilmLesson({
     }, 200);
     return () => window.clearInterval(id);
   }, [photo, status]);
-  const mainLabel = playing ? "pause" : status === "ended" ? "watchAgain" : "play";
+  const mainLabel = (copy: typeof t.moral) => {
+    if (status === "error") return copy.film.retry;
+    if (status === "loading") return copy.film.loading;
+    if (status === "turn") return copy.film.saidIt;
+    return copy.cartoon[playing ? "pause" : status === "ended" ? "watchAgain" : "play"];
+  };
   const promptWord = word?.prompt ? pick(word.prompt) : word ? (locale === "th" ? word.th : word.ar) : "";
 
   return (
@@ -266,9 +286,12 @@ export function FilmLesson({
             }}
             // คำบรรยายวาดเองใต้ภาพ จึงซ่อนตัวที่เบราว์เซอร์วาดบนวิดีโอ
             onLoadedMetadata={(e) => { const tr = e.currentTarget.textTracks[0]; if (tr) tr.mode = "hidden"; }}
-            onPlay={() => setStatus("playing")}
+            onPlay={() => setStatus("loading")}
+            onWaiting={e => { if (!e.currentTarget.paused) setStatus("loading"); }}
+            onPlaying={() => setStatus("playing")}
+            onError={e => { if (e.target === e.currentTarget) setStatus("error"); }}
             onTimeUpdate={checkPosition}
-            onPause={() => setStatus((s) => (s === "turn" || s === "ended" ? s : "paused"))}
+            onPause={() => setStatus((s) => (s === "turn" || s === "ended" || s === "error" ? s : "paused"))}
             onEnded={() => {
               const v = videoRef.current;
               leaveNative();
@@ -278,7 +301,11 @@ export function FilmLesson({
             }}
           >
             {(film.resolutions ?? [1080, 720]).map((resolution) => (
-              <source key={resolution} src={`${video}-${resolution}.mp4`} type="video/mp4" media={resolution === 1080 ? "(min-width: 1200px)" : undefined} />
+              <source key={resolution} src={`${video}-${resolution}.mp4`} type="video/mp4" media={resolution === 1080 ? "(min-width: 1200px)" : undefined}
+                onError={e => {
+                  // With <source> children the final failure can leave play() pending.
+                  if (e.currentTarget.matches("source:last-of-type")) setStatus("error");
+                }} />
             ))}
             {captionLang && <track key={`${base}.${captionLang}`} kind="captions" src={`${base}.${captionLang}.vtt`} srcLang={captionLang} label="English" default />}
           </video>
@@ -330,6 +357,9 @@ export function FilmLesson({
             </div>
           )}
 
+          {status === "error" && <p role="status" className="mrl-film-error">
+            {t.moral.film.loadError}{sub && <small lang="en" className="block">{sub.moral.film.loadError}</small>}
+          </p>}
           {status === "idle" && still && (
             <button type="button" className="mrl-film-bigplay" onClick={play} aria-label={t.moral.cartoon.play}>
               <PlayIcon className="size-10" />
@@ -370,24 +400,25 @@ export function FilmLesson({
         )}
 
         <div className="mrl-cartoon-controls">
-          <button type="button" className="ui-round" onClick={back} disabled={status === "idle"} aria-label={t.moral.film.back} title={t.moral.film.back}>
+          <button type="button" className="ui-round" onClick={back} disabled={status === "idle" || status === "error" || status === "loading"} aria-label={t.moral.film.back} title={t.moral.film.back}>
             <ReplayIcon className="size-7" />
           </button>
           <button
             ref={mainRef}
             type="button"
             className="ui-pill ui-pill-primary"
+            disabled={status === "loading"}
             onClick={() => (playing ? videoRef.current?.pause() : status === "turn" ? saidIt() : play())}
           >
             {playing ? <PauseIcon className="size-7" /> : status === "ended" ? <ReplayIcon className="size-7" /> : <PlayIcon className="size-7" />}
-            {photo ? (
+            {status === "turn" && photo ? (
               <span>
                 {t.moral.film.next} {sub && <span lang="en" className="text-sm font-normal">{sub.moral.film.next}</span>}{" "}
                 <span className="mrl-film-count" aria-hidden="true">{left}</span>
               </span>
             ) : (
               <span>
-                {status === "turn" ? t.moral.film.saidIt : t.moral.cartoon[mainLabel]} {sub && <span lang="en" className="text-sm font-normal">{status === "turn" ? sub.moral.film.saidIt : sub.moral.cartoon[mainLabel]}</span>}
+                {mainLabel(t.moral)} {sub && <span lang="en" className="text-sm font-normal">{mainLabel(sub.moral)}</span>}
               </span>
             )}
           </button>

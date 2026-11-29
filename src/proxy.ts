@@ -3,14 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 /*
   เลือกภาษาจาก URL (คู่มือ Next: guides/internationalization + file-conventions/proxy)
 
-  - ไทยเป็นภาษาหลัก URL ไม่มี prefix: /learn/moral -> rewrite ภายในไปที่ /th/learn/moral (ผู้ใช้ไม่เห็น /th)
+  - next.config.ts จัดการ rewrite ภายในจาก /learn/moral ไปที่ /th/learn/moral
   - /th/... ที่พิมพ์เข้ามาตรงๆ -> redirect ไป URL ไม่มี prefix ให้มีที่อยู่เดียวต่อหน้า
   - /en/... ผ่านไปตรงๆ
   - เลือกภาษาให้อัตโนมัติเฉพาะหน้าแรก "/" และเฉพาะเมื่อเบราว์เซอร์ไม่มีภาษาไทยในรายการเลย
     ลิงก์หน้าด้านในที่พ่อแม่ส่งต่อกันใน LINE จะไม่ถูกเด้งไปภาษาอื่น ถ้าเคยเลือกภาษาเอง (คุกกี้ lu-lang) ใช้ตามนั้น
     ปิดไว้ (AUTO_SELECT = false) จนกว่าเนื้อหาอังกฤษครบ — เปิดเมื่อเจ้าของโปรเจกต์อนุมัติ
 
-  ต้องรันบนเซิร์ฟเวอร์ที่รองรับ Next proxy (Vercel) ถ้าไม่มี proxy หน้าไทยทั้งหมดจะ 404
+  Proxy จัดการ redirect ภาษาและลิงก์เดิมก่อนใช้ rewrite
 */
 const AUTO_SELECT = false;
 export const LANG_COOKIE = "lu-lang";
@@ -57,9 +57,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 307);
   }
 
-  const url = request.nextUrl.clone();
-  url.pathname = pathname === "/" ? "/th" : `/th${pathname}`;
-  return NextResponse.rewrite(url);
+  return NextResponse.next();
 }
 
 export const config = {

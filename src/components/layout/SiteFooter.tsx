@@ -88,7 +88,7 @@ export function SiteFooter() {
             </ul>
             <p className="sf-sources">
               {t.footer.sources}{" "}
-              <Link href="/parents" className="sf-text-link">{t.footer.sourcesLink}</Link>
+              <Link href="/parents/evidence" className="sf-text-link">{t.footer.sourcesLink}</Link>
             </p>
           </section>
 

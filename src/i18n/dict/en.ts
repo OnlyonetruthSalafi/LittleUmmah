@@ -207,6 +207,9 @@ export const en: Dictionary = {
       sayPrompt: "Your turn! Say {word}"
     },
     film: {
+      loading: "Loading",
+      loadError: "The video could not load.",
+      retry: "Try again",
       fullscreen: "Landscape full screen",
       exitFullscreen: "Exit full screen",
       rotate: "Turn your device sideways for a bigger picture",

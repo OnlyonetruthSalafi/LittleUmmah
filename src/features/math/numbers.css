@@ -2,7 +2,7 @@
 .num-cards { margin-block: 1rem 1.5rem; padding: clamp(.75rem, 3vw, 1.75rem); border-radius: 1.75rem; background: linear-gradient(165deg, #fff, var(--color-sky-pale)); box-shadow: var(--shadow-soft); }
 .num-head h3 { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; color: var(--color-ink); }
 .num-head p { margin-top: .35rem; color: var(--color-ink); }
-.num-howto { margin-top: .75rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 48px; }
+.num-howto { margin-top: .75rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 64px; }
 
 .num-grid { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)); gap: .45rem; margin-top: 1.1rem; max-width: 40rem; }
 @media (min-width: 30rem) { .num-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); } }

@@ -18,6 +18,7 @@ import { ART_COLORS, ART_DIFFICULTY, ART_PICTURES, ART_TEXT, type ArtColor, type
 import { BRUSH_TIP, PAINT_WELLS } from '../paint-assets';
 import type { Point } from '../paint';
 import { PaintSurface, type PaintSurfaceHandle } from './PaintSurface';
+import type { PaintDraft } from './paint-renderer';
 
 type Fills = Record<string, string>;
 const PAPER = '#fffdf6';
@@ -101,14 +102,14 @@ function Picker({ onPick }: { onPick: (picture: ArtPicture) => void }) {
   </section>;
 }
 
-function Board({ picture, onExit }: { picture: ArtPicture; onExit: () => void }) {
+function Board({ picture, draft, onExit }: { picture: ArtPicture; draft?: PaintDraft; onExit: (draft?: PaintDraft) => void }) {
   const learningState = useLearningState();
   const timeUp = timeLocked(learningState);
   const { pick } = useDict();
   const audio = useGameAudio();
   const gated = usePortraitGate(true);
   const [color, setColor] = useState(ART_COLORS[4]);
-  const [historyCount, setHistoryCount] = useState(0);
+  const [historyCount, setHistoryCount] = useState(draft?.history.length ?? 0);
   const [finished, setFinished] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const stage = useRef<HTMLElement>(null);
@@ -143,22 +144,23 @@ function Board({ picture, onExit }: { picture: ArtPicture; onExit: () => void })
   useEffect(() => { keepGameFullscreen(); return exitGameFullscreen; }, []);
   useEffect(() => { if (finished) heading.current?.focus(); }, [finished]);
   const finish = () => { surface.current?.end(); setFinished(true); audio.effect('levelComplete'); };
+  const backToPictures = () => onExit(surface.current?.takeDraft());
   return <section ref={stage} tabIndex={-1} className="art-stage art-board" aria-label={pick(picture.title)} data-finished={finished || undefined}
     onClickCapture={event => { if (surface.current?.isPainting()) { event.preventDefault(); event.stopPropagation(); } }}>
     <div className="art-board-inner" inert={gated}>
-      <span className="art-frame"><PaintSurface ref={surface} picture={picture} color={color.value} readOnly={finished || gated || timeUp} onHistory={setHistoryCount} onBrush={moveBrush} /></span>
+      <span className="art-frame"><PaintSurface ref={surface} picture={picture} draft={draft} color={color.value} readOnly={finished || gated || timeUp} onHistory={setHistoryCount} onBrush={moveBrush} /></span>
       {finished
         ? <>
           <div className="art-result">
             <Image className="art-result-nuri" src="/Character/welcome.webp" alt="" width={300} height={300} sizes="150px" />
             <h2 ref={heading} tabIndex={-1}><TwoLine text={ART_TEXT.finished} /></h2>
-            <button type="button" className="art-plate art-text-button" onClick={onExit}><TwoLine text={ART_TEXT.again} /></button>
+            <button type="button" className="art-plate art-text-button" onClick={() => onExit()}><TwoLine text={ART_TEXT.again} /></button>
             <button type="button" className="art-plate art-text-button" onClick={() => { setFinished(false); requestAnimationFrame(() => stage.current?.querySelector<HTMLButtonElement>('.art-color[aria-pressed="true"]')?.focus()); }}><TwoLine text={ART_TEXT.keep} /></button>
           </div>
         </>
         : <>
           <div className="art-rail">
-            <button type="button" className="art-plate art-tool" aria-label={pick(ART_TEXT.back)} onClick={onExit}><ArrowLeftIcon /></button>
+            <button type="button" className="art-plate art-tool" aria-label={pick(ART_TEXT.back)} onClick={backToPictures}><ArrowLeftIcon /></button>
             <button type="button" className="art-plate art-tool" aria-label={pick(ART_TEXT.undo)} onClick={() => surface.current?.undo()} disabled={!historyCount}><ReplayIcon /></button>
           </div>
           <figure className="art-example">
@@ -185,13 +187,17 @@ function Board({ picture, onExit }: { picture: ArtPicture; onExit: () => void })
         <span className="art-brush-tint" style={{ backgroundColor: color.value }} />
       </span>
     </div></div>}
-    {gated && <RotateGate back={<button type="button" className="gc-button" onClick={onExit}><TwoLine text={ART_TEXT.back} /></button>} />}
+    {gated && <RotateGate back={<button type="button" className="gc-button" onClick={backToPictures}><TwoLine text={ART_TEXT.back} /></button>} />}
   </section>;
 }
 
 export function ArtStudio() {
   const [picture, setPicture] = useState<ArtPicture | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, PaintDraft | undefined>>({});
   // การแตะรูปคือจังหวะเดียวที่เบราว์เซอร์ยอมให้เต็มจอ PC ไม่เปลี่ยน
   const open = (next: ArtPicture) => { enterGameFullscreen(); setPicture(next); };
-  return <PlayArea>{picture ? <Board key={picture.id} picture={picture} onExit={() => setPicture(null)} /> : <Picker onPick={open} />}</PlayArea>;
+  return <PlayArea>{picture ? <Board key={picture.id} picture={picture} draft={drafts[picture.id]} onExit={draft => {
+    setDrafts(previous => ({ ...previous, [picture.id]: draft }));
+    setPicture(null);
+  }} /> : <Picker onPick={open} />}</PlayArea>;
 }

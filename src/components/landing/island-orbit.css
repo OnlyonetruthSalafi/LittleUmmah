@@ -18,7 +18,6 @@
 }
 /* จอใหญ่: เห็นทั้งวง 10 เกาะ เกาะหลังเล็กและจาง */
 @media (width >= 64rem) {
-  .orbit-island { transform: translate(calc(-50% + var(--sx) * var(--rx)), calc(-50% + var(--cy) * var(--ry))) scale(calc(.38 + .62 * var(--d))); opacity: calc(.35 + .65 * var(--d)); }
   .orbit-stage { --size: min(21vw, 280px); --rx: min(38vw, 520px); --ry: min(8vw, 100px); --cyc: 38%; height: clamp(540px, 72vh, 660px); }
 }
 /* Short phone landscape: show a complete front island below the compact header. */
@@ -40,18 +39,22 @@
   width: var(--size);
   /* --d = ความใกล้กล้อง 1 (หน้าสุด) → 0 (หลังสุด)
      มือถือ/แท็บเล็ต: ย่อแบบกำลังสอง — เกาะข้างยังใหญ่ เกาะครึ่งวงหลังเล็กและจางลางๆ อยู่สูงเหนือเกาะหน้า (เจ้าของโปรเจกต์ 9 พ.ย. 2026) */
-  transform: translate(calc(-50% + var(--sx) * var(--rx)), calc(-50% + var(--cy) * var(--ry))) scale(calc(.3 + .7 * var(--d) * var(--d)));
+  --island-scale: calc(.3 + .7 * var(--d) * var(--d));
+  transform: translate(calc(-50% + var(--sx) * var(--rx)), calc(-50% + var(--cy) * var(--ry))) scale(var(--island-scale));
   opacity: calc(.3 + .7 * var(--d));
   will-change: transform;
 }
 .orbit-hit {
+  position: relative; left: 50%; translate: -50% 0;
   display: flex; flex-direction: column; align-items: center; width: 100%;
-  min-width: 64px; min-height: 64px; padding: 0; border: 0; background: none; cursor: pointer;
+  /* The hit area must still measure 64px after the parent scales the artwork. */
+  min-width: calc(65px / var(--island-scale)); min-height: calc(65px / var(--island-scale));
+  padding: 0; border: 0; background: none; cursor: pointer;
   color: inherit; text-decoration: none; border-radius: 24px;
   -webkit-tap-highlight-color: transparent;
 }
 .orbit-hit:focus-visible { outline: 4px solid #123a72; outline-offset: 4px; background: #ffffffb3; }
-.orbit-art { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.orbit-art { position: relative; display: block; width: var(--size); aspect-ratio: 1; }
 .orbit-art img {
   display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
   /* filter คงที่: เดิม saturate/brightness ผูกกับ --d เปลี่ยนทุกเฟรมที่หมุน มือถือต้องวาดภาพเกาะใหม่ทั้ง 10 ภาพ

@@ -2,8 +2,8 @@
 
 import { useId, type ReactNode } from "react";
 import { useDict } from "@/i18n/LocaleProvider";
-import { setAge, type Age } from "@/lib/ageStore";
-import { applyAge, useAge } from "./AgePreference";
+import type { Age } from "@/lib/ageStore";
+import { chooseAge, useAge } from "./AgePreference";
 
 export function AgeSwitch({ controls, focusId }: { controls: string | Record<Age, string>; focusId?: string }) {
   const { t, sub } = useDict();
@@ -13,10 +13,7 @@ export function AgeSwitch({ controls, focusId }: { controls: string | Record<Age
       className="age-switch-button shadow-soft hover:shadow-float transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98] active:duration-75" data-age-switch={target}
       aria-expanded={age === target} aria-controls={typeof controls === "string" ? controls : controls[target]}
       onClick={() => {
-        // Replace an old age hash, otherwise it would keep overriding this explicit choice.
-        if (location.hash === "#kids" || location.hash === "#juniors") history.replaceState(null, "", `#${target}`);
-        setAge(target);
-        applyAge();
+        chooseAge(target);
         const panel = document.getElementById(focusId ?? (typeof controls === "string" ? controls : controls[target]));
         panel?.focus({ preventScroll: true });
         panel?.scrollIntoView({ block: "start" });
