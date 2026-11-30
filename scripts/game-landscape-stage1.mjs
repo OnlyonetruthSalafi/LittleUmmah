@@ -28,8 +28,8 @@ export function measureLandscapePage() {
     return {...r,label:e.getAttribute('aria-label')||e.textContent.trim(),classes:e.className,contentOverflow:textOverflows(e),disabled:e.disabled||e.getAttribute('aria-disabled')==='true',inside:r.x>=-.5&&r.y>=-.5&&r.x+r.w<=innerWidth+.5&&r.y+r.h<=innerHeight+.5,centerHit:e===hit||e.contains(hit),item:e.dataset.itemId,drop:e.dataset.dropId};
   });
   const groups={};
-  for(const selector of ['.gc-drag','.gc-drop','.shp-hole','.seq-home','.gc-find-object','.lm-pad button']) groups[selector]=buttons.filter(b=>selector==='.lm-pad button'?b.classes.includes('lm-'):b.classes.split(' ').includes(selector.slice(1)));
-  const boxes=Object.fromEntries(['.gc-board','.shp-scene','.seq-scene','.lm-stage','.gc-find-scene'].map(s=>[s,document.querySelector(s)?rect(document.querySelector(s)):null]));
+  for(const selector of ['.gc-drag','.gc-drop','.shp-hole','.seq-home','.discovery-treasure','.lm-pad button']) groups[selector]=buttons.filter(b=>selector==='.lm-pad button'?b.classes.includes('lm-'):b.classes.split(' ').includes(selector.slice(1)));
+  const boxes=Object.fromEntries(['.gc-board','.shp-scene','.seq-scene','.lm-stage','.discovery-garden'].map(s=>[s,document.querySelector(s)?rect(document.querySelector(s)):null]));
   return {width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,status:document.querySelector('main')?.dataset.status,buttons,groups,boxes,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),brokenImages:[...document.querySelectorAll('main img')].filter(i=>i.checkVisibility()&&(!i.complete||!i.naturalWidth)).map(i=>i.src),fallbacks:document.querySelectorAll('.gc-image-fallback').length};
 }
 
@@ -59,6 +59,43 @@ export async function startStage1(page) {
   await leaveFullscreen(page);
   await ready(page);
 }
+// Exercise the public transport controls, including their physical interlocks.
+export async function operateMachine(page, slug, level, { wrong = false, touch = false } = {}) {
+  const activate = button => touch ? button.tap() : button.click();
+  if (slug === 'sort') {
+    const crane = page.locator('.quay-game:is([data-phase="choose"],[data-phase="aligned"])');
+    const cargo = await crane.getAttribute('data-load');
+    const { items, targets } = boardContent(slug, level);
+    const match = items.find(item => item.id === cargo).target;
+    const bay = wrong ? targets.find(target => target.id !== match).id : match;
+    await activate(page.locator('[data-bay="' + bay + '"]'));
+    await activate(page.locator('[data-action="lower"]:not([aria-disabled="true"]):enabled'));
+  } else {
+    const press = page.locator('.press-game[data-phase="ready"]');
+    const sample = await press.getAttribute('data-specimen');
+    for (let turn = 0; turn <= 4; turn++) {
+      if ((await press.getAttribute('data-die') === sample) !== wrong) break;
+      if (turn === 4) throw Error('The type wheel never reached its specimen');
+      await activate(page.locator('[data-action="rotate"]:not([aria-disabled="true"]):enabled'));
+      await press.waitFor();
+    }
+    await activate(page.locator('[data-action="stamp"]:not([aria-disabled="true"]):enabled'));
+  }
+}
+
+export async function photograph(page, touch = false) {
+  const camera = page.locator('.gallery-game[data-phase="search"]');
+  const route = (await camera.getAttribute('data-exhibits')).split(',');
+  const destination = route.indexOf(await camera.getAttribute('data-clue'));
+  let at = Number(await camera.getAttribute('data-index'));
+  const press = button => touch ? button.tap() : button.click();
+  while(at !== destination) {
+    await press(page.locator(at < destination ? '[data-gallery="next"]' : '[data-gallery="prev"]'));
+    at = Number(await camera.getAttribute('data-index'));
+  }
+  await press(page.locator('[data-gallery="shoot"]'));
+}
+
 export async function solveStage1(page,slug,level,beforeComplete) {
   if(slug==='color-match') {
     const total = boardContent(slug, level).items.length;
@@ -68,23 +105,30 @@ export async function solveStage1(page,slug,level,beforeComplete) {
       await page.locator('[data-dock="'+color+'"]').click();
       await page.locator('.harbor-bay[data-sailing="true"]').waitFor();
     }
+  } else if(slug==='sort' || slug==='arabic-match') {
+    const total=Number(await page.locator('progress').getAttribute('max'));
+    const done=Number(await page.locator('progress').getAttribute('value'));
+    for(let i=done;i<total;i++) {
+      await operateMachine(page,slug,level);
+      if(i+1<total) await page.waitForFunction(n => document.querySelector('progress')?.value === n, i+1);
+    }
   } else if(slug==='find-object') {
-    for(let round=0;round<5;round++) {
-      const label=await page.locator('.gc-find-prompt > span:last-child').innerText();
-      const th=label.split('\n')[0];
-      await page.getByRole('button',{name:new RegExp(`^${th}`)}).click();
-      if(round<4||!beforeComplete) await page.waitForTimeout(1000);
+    const found=Number(await page.locator('progress').getAttribute('value'));
+    for(let round=found;round<5;round++) {
+      await photograph(page);
+      if(round<4) await page.waitForFunction(n=>document.querySelector('progress').value===n,round+1);
     }
   } else {
     const ids=await page.locator('[data-item-id]').evaluateAll(es=>es.map(e=>e.dataset.itemId));
-    const targets=['arabic-match','sort'].includes(slug)?Object.fromEntries(boardContent(slug,level).items.map(i=>[i.id,i.target])):{};
     for(const id of ids) {
       await page.locator(`[data-item-id="${id}"]`).click();
-      const target=slug==='shape-match'?id:slug==='sequence'?`sequence-slot-${id.split('-').at(-1)}`:targets[id];
+      const target=slug==='shape-match'?id:`sequence-slot-${id.split('-').at(-1)}`;
       // Focus+Enter exercises the supported keyboard path for overlapping perspective holes.
       const home=page.locator(`[data-drop-id="${target}"]`);
       if(slug==='sequence'||slug==='shape-match') { await home.focus(); await page.keyboard.press('Enter'); }
       else await home.click();
+      // The shape plate commits after its next image has decoded. Wait before lifting another piece.
+      await page.locator(`[data-item-id="${id}"]`).waitFor({state:'detached'});
     }
   }
   if(beforeComplete) await beforeComplete();
@@ -315,26 +359,6 @@ export async function runStage1Input(browser,base,check,out='output/games-landsc
       await control.hover();
       const hovered=await control.evaluate(e=>getComputedStyle(e).transform);
       check(still===hovered,`${slug} ${touch?'touch':'mouse'}: reduced-motion hover keeps position`);
-      if(!touch&&['arabic-match','sort'].includes(slug)) {
-        await page.setViewportSize({width:844,height:390});
-        for(const selector of ['.gc-object-button','.gc-drop:not(:disabled)']) {
-          const button=page.locator(selector).first();
-          await page.mouse.move(1,1);
-          const before=await button.evaluate(e=>({shadow:getComputedStyle(e).boxShadow,transform:getComputedStyle(e).transform}));
-          await button.hover();await page.waitForTimeout(250);
-          const hover=await button.evaluate(e=>({shadow:getComputedStyle(e).boxShadow,transform:getComputedStyle(e).transform}));
-          await page.mouse.down();await page.waitForTimeout(250);
-          const active=await button.evaluate(e=>getComputedStyle(e).boxShadow);
-          await page.mouse.move(1,1);await page.mouse.up();
-          check(before.shadow!==hover.shadow&&active!==hover.shadow&&active!==before.shadow&&before.transform===hover.transform,`${slug}: compact ${selector} hover/active shadows with reduced motion`);
-        }
-        await page.setViewportSize({width:1280,height:720});
-        // Start the independent drag check from a fresh board after probing
-        // pointer-down/active styles, which deliberately changes selection.
-        await page.reload({waitUntil:'networkidle'});
-        if(level===3) await page.locator('.gc-level-stone,.harbor-level').nth(2).click();
-        await startStage1(page);
-      }
       if(slug==='color-match') {
         const color=await page.locator('[data-sail]').getAttribute('data-sail');
         const wrong=page.locator('[data-dock]:not([data-dock="'+color+'"])').first();
@@ -344,11 +368,15 @@ export async function runStage1Input(browser,base,check,out='output/games-landsc
         const dock=page.locator('[data-dock="'+color+'"]');
         if(touch) await dock.tap();else await dock.click();
         await page.locator('.harbor-bay[data-sailing="true"]').waitFor();
+      } else if(slug==='sort' || slug==='arabic-match') {
+        await operateMachine(page,slug,level,{wrong:true,touch});
+        await page.locator('.gc-retry').waitFor();
+        check(await page.locator('progress').getAttribute('value')==='0','A rejected load or print does not count');
+        await operateMachine(page,slug,level,{touch});
+        await page.waitForFunction(()=>document.querySelector('progress')?.value===1);
       } else if(slug==='find-object') {
-        const label=(await page.locator('.gc-find-prompt > span:last-child').innerText()).split('\n')[0];
-        const object=page.getByRole('button',{name:new RegExp(`^${label}`)});
-        if(touch) await object.tap();else await object.click();
-        await page.locator('.gc-found').waitFor();
+        await photograph(page,touch);
+        await page.waitForFunction(()=>document.querySelector('progress').value===1);
       } else {
         const source=page.locator('[data-item-id]').first();
         const id=await source.getAttribute('data-item-id');
@@ -366,7 +394,7 @@ export async function runStage1Input(browser,base,check,out='output/games-landsc
         await page.locator(`[data-item-id="${id}"]`).waitFor({state:'detached',timeout:3000});
         check(await page.locator('.gc-drag[data-dragging]').count()===0,`${slug}: drag state clears`);
       }
-      check(true,`${slug} ${touch?'touch':'mouse'}: real ${['color-match','find-object'].includes(slug)?'tap':'drag'} accepted`);
+      check(true,`${slug} ${touch?'touch':'mouse'}: real ${['color-match','find-object','sort','arabic-match'].includes(slug)?'tap':'drag'} accepted`);
       check(!errors.length,`${slug} input has no page errors: ${errors.join('; ')}`);
       results.push({slug,touch,passed:true,errors});
     } catch(error) {check(false,`${slug} input: ${error.message}`);results.push({slug,touch,passed:false,error:String(error),errors});}
@@ -377,55 +405,18 @@ export async function runStage1Input(browser,base,check,out='output/games-landsc
 
 export async function runDesktopArtworkRegression(browser,base,check,out='output/games-landscape-consult') {
   const rows=[];
-  const baselineUrl=process.env.LANDSCAPE_BASELINE_URL??'http://localhost:3102';
   for(const slug of ['arabic-match','sort']) for(let level=1;level<=3;level++) {
-    const measurements=[];
-    for(const url of [baselineUrl,base]) {
-      const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
-      try {
-        const page=await context.newPage();
-        await page.goto(`${url}/games/${slug}`,{waitUntil:'networkidle'});
-        await page.locator('.gc-level-stone,.harbor-level').nth(level-1).click();await startStage1(page);
-        const measure=()=>page.locator('.gc-tray .gc-object,.gc-tray .gc-letter').evaluateAll(es=>es.map(e=>{
-          const r=e.getBoundingClientRect();
-          return {label:e.closest('button').getAttribute('aria-label'),w:r.width,h:r.height,font:getComputedStyle(e).fontSize};
-        }));
-        if(slug==='arabic-match'&&url===base) {
-          const allSets=[];
-          for(const choice of await page.locator('.gc-arabic-sets button').all()) {
-            await choice.click();
-            allSets.push(...await measure());
-          }
-          measurements.push(allSets);
-        } else measurements.push(await measure());
-      } finally {await context.close();}
-    }
-    const [baseline,current]=measurements;
-    // C-6 redistributes the original letters across levels and adds seven sets.
-    // Compare each original glyph against every occurrence in the new curriculum
-    // after collecting all levels, rather than requiring the old round contents.
-    if(slug==='arabic-match') { rows.push({slug,level,baseline,current}); continue; }
-    const unchangedOrLarger=current.length===baseline.length&&current.every(c=>{
-      const b=baseline.find(b=>b.label===c.label);
-      return b&&c.w>=b.w-.1&&c.h>=b.h-.1;
-    });
-    check(unchangedOrLarger,`${slug} L${level}: visible PC artwork and letters no smaller than main`);
-    rows.push({slug,level,baseline,current,unchangedOrLarger});
+    const page=await browser.newPage({viewport:{width:1280,height:720}});
+    try {
+      await page.goto(base+'/games/'+slug,{waitUntil:'networkidle'});
+      await page.locator('.harbor-level').nth(level-1).click();
+      await startStage1(page);
+      const art=await page.locator('.machine-theatre').boundingBox();
+      const sources=await page.locator('.machine-theatre image').evaluateAll(images=>[...new Set(images.map(image=>image.getAttribute('href')))]);
+      for(const src of sources) check((await page.request.get(base+src)).ok(),slug+' rendered asset '+src);
+      check(art.width>=800 && art.height>=300,slug+' desktop scene shows the full working mechanism');
+      rows.push({slug,level,art,sources});
+    } finally { await page.close(); }
   }
-  const arabic=rows.filter(row=>row.slug==='arabic-match');
-  const allCurrent=arabic.flatMap(row=>row.current);
-  const allBaseline=arabic.flatMap(row=>row.baseline);
-  const baselineFont=Math.max(...allBaseline.map(item=>parseFloat(item.font)));
-  const baselineHeight=Math.max(...allBaseline.map(item=>item.h));
-  check(new Set(allCurrent.map(item=>item.label)).size===28,'Arabic PC artwork: all 28 glyphs measured across seven sets');
-  for(const row of arabic) {
-    row.unchangedOrLarger=row.baseline.every(b=>{
-      const matches=allCurrent.filter(c=>c.label===b.label);
-      return matches.length>0&&matches.every(c=>c.w>=b.w-.1&&c.h>=b.h-.1);
-    });
-    check(row.unchangedOrLarger,`arabic-match L${row.level}: every original glyph no smaller than main across new sets/levels`);
-    const expected=Array.from({length:7},(_,set)=>boardContent('arabic-match',row.level,set).items.length).reduce((a,b)=>a+b,0);
-    check(row.current.length===expected&&row.current.every(c=>parseFloat(c.font)>=baselineFont&&c.h>=baselineHeight-.1),`arabic-match L${row.level}: all seven sets retain baseline font size and letter height`);
-  }
-  await writeFile(`${out}/stage1-pc-artwork.json`,JSON.stringify(rows,null,2));
+  await writeFile(out+'/stage1-pc-artwork.json',JSON.stringify(rows,null,2));
 }

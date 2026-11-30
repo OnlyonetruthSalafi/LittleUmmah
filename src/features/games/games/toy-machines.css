@@ -1,0 +1,99 @@
+/* Both cabinets keep a registered orthographic view between the instruction strip and controls. */
+.toy-machine {
+  width: min(100%, 1200px, calc((var(--gc-height, 100dvh) - 153px) * 2.60));
+  min-width: 0; position: relative; isolation: isolate; border-radius: 18px;
+  color: #fff7dd; background: #2a5258; border: 3px solid #375756;
+  box-shadow: 0 5px #1d424b, 0 12px 25px #233a3e38;
+}
+.machine-theatre { display: block; width: 100%; height: auto; overflow: hidden; }
+.machine-status {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 47px; padding: 4px 10px; text-align: center; line-height: 1.2;
+  border-radius: 14px 14px 0 0; background: linear-gradient(100deg,#244d55,#316766 55%,#244d55);
+  font-size: clamp(14px,1.4vw,21px); font-weight: 750;
+}
+.toy-machine small,.press-sets small { display: block; font: 500 .76em/1.2 var(--font-display), sans-serif; }
+.machine-light { width: 11px; height: 11px; border-radius: 50%; background: #ffdc89; box-shadow: 0 0 0 3px #193e44; flex: none; }
+.machine-console { display: flex; justify-content: center; align-items: stretch; gap: clamp(6px,1.1vw,18px); padding: 8px clamp(5px,1.1vw,16px) 10px; background: linear-gradient(#497276,#2c5158); border-radius: 0 0 14px 14px; }
+.machine-bays { display: flex; gap: clamp(3px,.7vw,9px); flex: 1; }
+.machine-console button, .press-sets button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 64px;
+  padding: 4px clamp(4px,1vw,14px); border-radius: 12px; border: 2px solid #bc9e70;
+  font-weight: 800; font-size: clamp(14px,1.4vw,20px); line-height: 1.2; color: #213f43;
+  background: linear-gradient(#fff8d9,#efdbac); box-shadow: inset 0 2px #fffbea,0 3px #8b7656; cursor: pointer;
+}
+.machine-bays button { flex: 1; }
+.machine-bays svg { width: clamp(28px,4vw,48px); height: auto; }
+.machine-console button[aria-pressed='true'],.press-sets button[aria-pressed='true'] { outline: 3px solid #f8d778; outline-offset: -5px; background: #326668; color: white; }
+.machine-console .machine-actuate { color: #432f1e; background: linear-gradient(#ffd98a,#e9ae55); border-color:#c59452; }
+.machine-console button:is(:disabled,[aria-disabled='true']) { cursor: default; }
+.machine-console .machine-actuate:is(:disabled,[aria-disabled='true']) { background: #c5c3ad; color: #414e4e; border-color: #929d8a; }
+.machine-console button:focus-visible,.press-sets button:focus-visible { outline: 4px solid #1067c0; outline-offset: -4px; }
+.machine-console button:active:enabled:not([aria-disabled='true']), .press-sets button:active { translate: 0 2px; }
+.machine-console button > span[aria-hidden] { font: 800 clamp(22px,3vw,35px)/1 sans-serif; }
+.press-console button { flex: 1; }
+.machine-glyph,.press-sets [lang='ar'] { font-family: var(--font-arabic), serif; font-weight: 600; }
+.crane-carriage { transition: transform .55s cubic-bezier(.45,0,.25,1); }
+.crane-hook,.crane-lines { transition: transform .47s ease-in-out; }
+.crane-lines { transform-origin: 0 83px; }
+.press-wheel,.press-die { transition: transform .41s cubic-bezier(.32,.08,.2,1); }
+.press-ram,.press-handle { transition: transform .36s ease-in-out; }
+.press-handle { transform-origin: 116px 5px; }
+.press-game[data-phase='feed'] .press-paper { animation: feed-proof .66s ease-in-out both; }
+@keyframes feed-proof { to { transform: translate(320px,20px) scale(.98); } }
+.press-sets { margin: auto; width: min(92vw,590px); max-height: 96dvh; overflow: auto; padding: 12px; border-radius: 18px;
+  background: #fff6dc; border: 4px solid #387074; color: #234b50; text-align: center; box-shadow: 0 12px 42px #203d4055; }
+.press-sets::backdrop { background: #173d46a6; }
+.press-sets h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.press-sets > div { display: grid; grid-template-columns: repeat(4,minmax(64px,1fr)); gap: 7px; }
+.press-sets button { width: 100%; flex-direction: column; gap: 1px; }
+.press-sets [lang='ar'] { font-size: clamp(19px,3vw,28px); }
+.press-sets > button { margin-top: 10px; }
+.harbor-preview:has(.machine-theatre) { width: 100%; }
+.harbor-preview > .machine-theatre { border: 3px solid #fff9dc; border-radius: 15px; box-shadow: 0 4px #a99369; }
+.gc-diorama.machine-cover { display: grid; place-content: stretch; overflow: hidden; border-radius: 16px; background: #c5e1d4; }
+.machine-cover .machine-theatre { position: absolute; inset: 0; height: 100%; }
+.gc-focus.gc-landscape:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object'])[data-status='playing'] {
+  background: radial-gradient(ellipse at 50% 45%,#fff9e5 15%,#e3ecda 66%,#bcd9d1);
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .toy-machine { width: min(100%, calc((var(--gc-height, 100dvh) - 127px) * 2.60)); border-width: 2px; }
+  .machine-status { min-height: 36px; gap: 5px; font-size: 13px; }
+  .machine-console { padding: 3px 4px 5px; gap: 5px; }
+  .machine-console button { font-size: 13px; gap: 2px; padding: 2px 4px; }
+  .machine-bays svg { width: 26px; }
+  .press-sets h3 { margin: 0 0 4px; font-size: 16px; }
+}
+@media (max-width: 720px) and (orientation: landscape) {
+  .machine-bays button,.machine-console .machine-actuate { flex-direction: column; gap: 0; }
+  .machine-bays svg { width: 22px; }
+  .machine-console button > span[aria-hidden] { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toy-machine * { transition: none !important; animation: none !important; }
+}
+.machine-hotspot { fill: transparent; cursor: pointer; }
+.press-link { transition: transform .36s ease-in-out; transform-origin: 116px 5px; }
+.machine-console button > .press-readout[lang='ar'] {
+  display: grid; place-items: center; min-width: 1.15em; height: 1.26em; border-radius: 6px;
+  background: #e2c48d; color: #214955; font: 650 clamp(27px,3.2vw,41px)/1.1 var(--font-arabic),serif;
+}
+.gc-focus.gc-landscape:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object'])[data-status='idle'] {
+  --harbor-ink: #244650; background: radial-gradient(ellipse at 35% 32%,#fff7df,#d8e8d5 65%,#a9ccc4);
+}
+.gc-focus:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object']) .harbor-level small { color: inherit; }
+.gc-focus:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object']) .harbor-preview > .machine-theatre {
+  border: 5px solid #3e6868; border-bottom-width: 9px; box-shadow: 0 5px #244c51,0 14px 24px #2f4a4926;
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .gc-focus:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object']) .harbor-preview { grid-area: 1 / 1 / 2 / 7; width: 100%; }
+  .gc-focus:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object']) .harbor-copy { grid-area: 1 / 7 / 2 / -1; }
+  .gc-focus:is([data-game='sort'],[data-game='arabic-match'],[data-game='coin-box'],[data-game='find-object']) .harbor-copy h2 small { display: block; margin: 0; }
+}
+@media (hover: hover) {
+  .machine-console button:enabled:not([aria-disabled='true']):hover { box-shadow: inset 0 0 0 2px #c7a154, 0 3px #715c42; }
+}
+.mill-itinerary { font-weight:750; color:#295457; }
+@media (orientation:landscape) and (max-height:350px) {
+  .harbor-brief .mill-itinerary { grid-area:2 / 2 / 3 / 7; justify-self:center; align-self:center; }
+}

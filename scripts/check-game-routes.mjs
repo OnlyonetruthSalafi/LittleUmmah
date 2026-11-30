@@ -31,7 +31,9 @@ for (const route of routes) {
     } else {
       assert.ok(html.includes(theme.world.th), `${route} world name rendered`);
       assert.ok(html.includes(game.slug === 'puzzle' ? 'pz-studio' : theme.scenicIntro ? 'harbor-intro' : 'gc-adventure-intro'), `${route} illustrated introduction rendered`);
-      for (const label of theme.levels) assert.ok(html.includes(label.th), `${route} level description rendered`);
+      const visibleLevels = theme.journey ? theme.levels.slice(0,1) : theme.levels;
+      if (theme.journey) assert.ok(!html.includes('class="harbor-level"'), 'Journey resumes at the next level');
+      for (const label of visibleLevels) assert.ok(html.includes(label.th), `${route} level description rendered`);
     }
   }
   console.log(`PASS ${route}`);

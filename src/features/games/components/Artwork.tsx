@@ -1,3 +1,5 @@
+import { WorkshopPreview } from './MillGalleryScenes';
+import { MachinePostcard } from './ToyMachineScenes';
 import marbleRunCover from '../../../../public/games/hub/marble-run.webp';
 import { GameImage as Image } from './GameImage';
 import { GameIcon } from '@/components/icons/GameIcon';
@@ -9,6 +11,9 @@ import { type Visual } from '../data/content';
 const objectImages = new Set(['moon', 'sparkle', 'mushaf', 'lantern', 'jug', 'mat', 'letters', 'maze']);
 
 export function ObjectArt({ visual, recessed = false }: { visual: Visual; recessed?: boolean }) {
+  if (visual.kind === 'bead') return <span className="gc-object" aria-hidden="true" style={{ width: `calc(${visual.size ?? 1} * var(--gc-art-width, 100%))` }}>
+    <Image src={visual.value} alt="" width={192} height={192} sizes="(max-height: 550px) 80px, 140px" draggable={false} />
+  </span>;
   if (visual.kind === 'text') return <span className="gc-letter" lang={/[\u0600-\u06ff]/.test(visual.value) ? 'ar' : undefined} dir="auto">{visual.value}</span>;
   if (visual.kind === 'piece') {
     const columns = visual.columns ?? 2, rows = visual.rows ?? 2, index = visual.index ?? 0;
@@ -20,10 +25,10 @@ export function ObjectArt({ visual, recessed = false }: { visual: Visual; recess
 /** large = ภาพหลักของหน้าเลือกด่าน (LCP): โหลดทันทีด้วยลำดับสูง — คู่มือ Next 16 ให้ใช้ loading/fetchPriority แทน preload
  *  sizes: กรอบภาพเกาะของหน้าที่เรียกใช้ (CSS px) — ค่าเริ่มต้นของ large คือฉาก VoiceIntro ที่เกาะกว้างเกือบเต็มจอ */
 export function Thumbnail({ slug, large = false, sizes }: { slug: GameSlug; large?: boolean; sizes?: string }) {
+  if (slug === 'coin-box' || slug === 'find-object') return <div className="gc-diorama machine-cover" aria-hidden="true"><WorkshopPreview slug={slug} cover/></div>;
+  if (slug === 'sort' || slug === 'arabic-match') return <div className="gc-diorama machine-cover" aria-hidden="true"><MachinePostcard slug={slug} cover/></div>;
   return <div className="gc-diorama" aria-hidden="true">
     <Image src={slug === 'marble-run' ? marbleRunCover.src : `/games/hub/${slug}.webp`} alt="" fill sizes={sizes ?? (large ? '(max-width: 639px) 85vw, 480px' : '(max-width: 639px) 46vw, (max-width: 1000px) 31vw, 290px')}
       {...(large ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {})} />
-    {slug === 'coin-box' && <span style={{ position: 'absolute', width: '18%', height: '18%', left: '41%', top: '65%' }}><Image src="/games/coin-box/coin.webp" alt="" fill sizes="(max-width: 639px) 48px, 80px" /></span>}
-    {slug === 'arabic-match' && <span className="gc-art-letters" lang="ar" dir="rtl"><span>ا</span><span>ب</span><span>ت</span></span>}
   </div>;
 }

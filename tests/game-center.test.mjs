@@ -226,3 +226,22 @@ test('enabled games belong to exactly one existing hub category', async () => {
     assert.equal(categories[0].order.filter(slug => slug === game.slug).length, 1, game.slug);
   }
 });
+
+test('packing orders group the six toys by the property on the label', () => {
+  for (const level of [1, 2, 3]) {
+    const { items, targets } = boardContent('sort', level);
+    assert.equal(items.length, 6);
+    for (const target of targets) {
+      const batch = items.filter(item => item.target === target.id);
+      assert.equal(batch.length, level === 3 ? 3 : 2);
+      for (const item of batch) {
+        const [color, shape] = item.id.split('-');
+        const group = level === 1 ? color : level === 2 ? shape : item.visual.size === 1 ? 'large' : 'small';
+        assert.equal(group, target.id);
+        assert.equal(item.visual.value, '/games/bead-lacing/' + item.id + '.webp');
+      }
+      if (level === 1) assert.equal(new Set(batch.map(item => item.id.split('-')[1])).size, 2);
+      if (level === 2) assert.equal(new Set(batch.map(item => item.id.split('-')[0])).size, 2);
+    }
+  }
+});

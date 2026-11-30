@@ -13,6 +13,7 @@ import { gameAssets, type GameDefinition } from '../data/catalog';
 import { gameProgress } from '../engine/progress';
 import { completionStars } from '../engine/rules';
 import { useGameAudio } from '../audio/useGameAudio';
+import { LevelChoices } from './LevelChoices';
 import { GameIntro } from './GameIntro';
 import { VoiceIntro } from './VoiceIntro';
 import { Countdown } from './Countdown';
@@ -101,7 +102,7 @@ export function GameShell({ game, Board }: { game: GameDefinition; Board: Compon
         {pick({ th: 'ทดสอบด่าน', en: 'Test level' })} {i + 1}
       </button>)}
     </div>}
-    {status === 'idle' ? tutorial ? <GameTutorial steps={tutorial} soundOn={audio.enabled && !audio.speechBroken} paused={gated} onDone={() => start({ speak: false })} /> : theme.voiceIntro ? <VoiceIntro paused={gated} game={game} soundOn={audio.enabled} speechBroken={audio.speechBroken} onStart={() => start({ speak: false })} /> : <GameIntro paused={gated || locked} game={game} level={level} onLevel={setLevel} onStart={start} soundOn={audio.enabled} onListen={() => play('voiceInstruction', pick(game.instruction), game.instructionClip ?? `game-${game.slug}`)} pictureId={pictureId} onPicture={setPictureId} /> : status === 'playing' ? <>
+    {status === 'idle' ? tutorial ? <GameTutorial steps={tutorial} soundOn={audio.enabled && !audio.speechBroken} paused={gated} onDone={() => start({ speak: false })} /> : theme.voiceIntro ? <VoiceIntro levelChoices={<LevelChoices slug={game.slug} level={level} onLevel={setLevel} />} paused={gated} game={game} soundOn={audio.enabled} speechBroken={audio.speechBroken} onStart={() => start({ speak: false })} /> : <GameIntro paused={gated || locked} game={game} level={level} onLevel={setLevel} onStart={start} soundOn={audio.enabled} onListen={() => play('voiceInstruction', pick(game.instruction), game.instructionClip ?? `game-${game.slug}`)} pictureId={pictureId} onPicture={setPictureId} /> : status === 'playing' ? <>
       {lastStar && learning.available && learning.settings.starsEnabled && <LastStarBadge />}<div className="gc-progress-row"><span className="gc-progress-level">{t.games.shell.level} {level} {sub && <small lang="en">{sub.games.shell.level} {level}</small>}</span><progress value={progress.done} max={progress.total} aria-label={t.games.shell.progress} /><span>{progress.done} / {progress.total}</span>{SHOW_REWARD_STARS && <span className="gc-progress-reward" aria-hidden="true">★</span>}</div>
       <div className="gc-instruction"><Image className="gc-playing-guide" src={gameAssets.pointer} width={90} height={100} alt="" /><h2 ref={instructionHeading} tabIndex={-1}>{pick(game.instruction)}{sub && <small lang="en">{pickSub(game.instruction)!}</small>}</h2><button className="gc-button" onClick={() => play('voiceInstruction', pick(game.instruction), game.instructionClip ?? `game-${game.slug}`)}>{t.games.shell.listen}{sub && <small lang="en">{sub.games.shell.listen}</small>}</button></div>
       <div className="gc-feedback" role="status" aria-live="polite"><span key={feedback.key} className={feedback.text ? feedback.correct ? 'gc-correct' : 'gc-retry' : ''}>{feedback.text || (theme.voiceIntro ? '' : t.games.shell.ready)}</span></div>

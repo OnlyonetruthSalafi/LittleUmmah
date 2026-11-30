@@ -74,6 +74,8 @@
   .rail-part:not([aria-disabled='true']):active .rail-loose-track { transform: scale(.98); }
 }
 @media (orientation: landscape) {
+  /* Paint the railway beyond the controller safe area. The parts cart stays in the middle. */
+  .rail-game { width: calc(100% + var(--gc-safe-left) + var(--gc-safe-right)); flex-shrink: 0; }
   .gc-focus.gc-landscape[data-game='track-builder'][data-status='playing'] .gc-play-container { padding-inline: 0; }
   .gc-focus.gc-landscape[data-game='track-builder'][data-status='playing'] .gc-instruction > .gc-button { top: 0; left: var(--gc-rail); }
   .gc-focus.gc-landscape[data-game='track-builder'][data-status='playing'] .gc-bottom-controls .gc-button { top: auto; bottom: 0; left: 0; right: auto; }

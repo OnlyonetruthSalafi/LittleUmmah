@@ -3,6 +3,7 @@ import { GameImage as Image } from './GameImage';
 import { Thumbnail } from './Artwork';
 import { gameAssets, type GameDefinition } from '../data/catalog';
 import { gamePresentation } from '../data/presentation';
+import { LevelChoices } from './LevelChoices';
 import { PuzzleIntro } from './PuzzleIntro';
 import { ScenicGameIntro } from './ScenicGameIntro';
 import { SpeakerIcon } from '@/components/icons/SpeakerIcon';
@@ -19,11 +20,11 @@ export function GameIntro({ game, level, onLevel, onStart, onListen, soundOn, pi
 }) {
   const { t, sub, pick, pickSub } = useDict();
   const theme = gamePresentation[game.slug];
-  const levels = theme.levels.slice(0, theme.levelCount ?? 3);
   if (theme.scenicIntro) return <ScenicGameIntro paused={paused} slug={game.slug} {...{ level, onLevel, onStart, onListen, soundOn }} />;
   if (game.slug === 'puzzle') return <PuzzleIntro level={level} pictureId={pictureId} onPicture={onPicture}
     onLevel={onLevel} onStart={onStart} onListen={onListen} soundOn={soundOn} />;
   const tapGame = game.slug === 'memory' || game.slug === 'find-object';
+  const instruction = game.slug === 'find-object' ? theme.description : game.instruction;
   return <section className="gc-adventure-intro" aria-labelledby="gc-adventure-title">
     <div className="gc-adventure-scene">
       <div className="gc-adventure-aura" aria-hidden="true" />
@@ -32,19 +33,12 @@ export function GameIntro({ game, level, onLevel, onStart, onListen, soundOn, pi
     </div>
     <div className="gc-adventure-menu">
       <div className="gc-adventure-heading">
-        <h2 id="gc-adventure-title">{pick(game.instruction)}{sub && <span lang="en" className="sr-only"> ({pickSub(game.instruction)!})</span>}</h2>
+        <h2 id="gc-adventure-title">{pick(instruction)}{sub && <small lang="en">{instruction.en}</small>}</h2>
         {/* ปิดเสียงเกมอยู่ ปุ่มฟังจะกดแล้วเงียบ จึงไม่แสดง — เปิดเสียงได้ที่ปุ่มลำโพงบนหัวเกม */}
         {soundOn && <button type="button" className="ui-round" onClick={onListen} aria-label={t.games.intro.listen}><SpeakerIcon /></button>}
       </div>
       <p className="sr-only">{pick(theme.world)}: {pick(theme.description)} {sub && <span lang="en">{pickSub(theme.description)!}</span>}</p>
-      {levels.length > 1 && !theme.journey && <fieldset className="gc-level-path">
-        <legend className="sr-only">{t.games.intro.choose} {sub && <span lang="en">{sub.games.intro.choose}</span>}</legend>
-        <div className="gc-level-stones">{levels.map((label, i) => <button type="button" key={i} className="gc-level-stone" aria-pressed={level === i + 1} onClick={() => onLevel(i + 1)}>
-          <span className="gc-level-number" aria-hidden="true">{i + 1}</span>
-          <span className="sr-only">{t.games.intro.level} {i + 1}: </span><strong>{pick(label)}</strong>{sub && <span lang="en" className="sr-only"> ({pickSub(label)!})</span>}
-          {level === i + 1 && <span className="gc-level-selected" aria-hidden="true">✓</span>}
-        </button>)}</div>
-      </fieldset>}
+      <LevelChoices slug={game.slug} level={level} onLevel={onLevel} />
       <button className="gc-button gc-primary gc-adventure-start" onClick={onStart}>{t.games.intro.play} {sub && <small lang="en">{sub.games.intro.play}</small>}</button>
       {game.slug === 'light-maze'
         ? <p className="sr-only">{t.games.intro.mazeHelp} {sub && <span lang="en">{sub.games.intro.mazeHelp}</span>}</p>

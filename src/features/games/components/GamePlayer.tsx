@@ -2,9 +2,12 @@
 import { useDict } from '@/i18n/LocaleProvider';
 
 import dynamic from 'next/dynamic';
-import type { GameDefinition } from '../data/catalog';
+import type { ComponentType } from 'react';
+import type { PlayProps } from './GameShell';
+import type { GameDefinition, GameSlug } from '../data/catalog';
 import { GameShell } from './GameShell';
 function Loading() { const { t, sub } = useDict(); return <p role="status">{t.games.player.loading} {sub && <span lang="en">{sub.games.player.loading}</span>}</p>; }
+const SortBoard = dynamic(() => import('../games/SortBoard'), { loading: Loading });
 const MatchingBoard = dynamic(() => import('../games/MatchingBoard'), { loading: Loading });
 const CanalLockBoard = dynamic(() => import('../games/CanalLockBoard'), { loading: Loading });
 const SandcastleBoard = dynamic(() => import('../games/SandcastleBoard'), { loading: Loading });
@@ -21,4 +24,26 @@ const CoinBoxBoard = dynamic(() => import('../games/CoinBoxBoard'), { loading: L
 const BeadLacingBoard = dynamic(() => import('../games/BeadLacingBoard'), { loading: Loading });
 const BalanceScaleBoard = dynamic(() => import('../games/BalanceScaleBoard'), { loading: Loading });
 const BlockBuildersBoard = dynamic(() => import('../games/BlockBuildersBoard'), { loading: Loading });
-export function GamePlayer({ game }: { game: GameDefinition }) { return <GameShell key={game.slug} game={game} Board={game.slug === 'canal-lock' ? CanalLockBoard : game.slug === 'sandcastle' ? SandcastleBoard : game.slug === 'marble-run' ? MarbleRunBoard : game.slug === 'track-builder' ? TrackBuilderBoard : game.slug === 'color-match' ? ColorHarborBoard : game.slug === 'block-builders' ? BlockBuildersBoard : game.slug === 'balance-scale' ? BalanceScaleBoard : game.slug === 'coin-box' ? CoinBoxBoard : game.slug === 'bead-lacing' ? BeadLacingBoard : game.slug === 'memory' ? MemoryBoard : game.slug === 'sequence' ? SequenceBoard : game.slug === 'puzzle' ? PuzzleBoard : game.slug === 'shape-match' ? ShapeBoard : game.slug === 'find-object' ? FindBoard : game.slug === 'light-maze' ? LightMazeBoard : MatchingBoard} />; }
+const boards: Record<GameSlug, ComponentType<PlayProps>> = {
+  'canal-lock': CanalLockBoard,
+  sandcastle: SandcastleBoard,
+  'marble-run': MarbleRunBoard,
+  'track-builder': TrackBuilderBoard,
+  'color-match': ColorHarborBoard,
+  'block-builders': BlockBuildersBoard,
+  'balance-scale': BalanceScaleBoard,
+  'coin-box': CoinBoxBoard,
+  'bead-lacing': BeadLacingBoard,
+  memory: MemoryBoard,
+  sequence: SequenceBoard,
+  puzzle: PuzzleBoard,
+  'shape-match': ShapeBoard,
+  'find-object': FindBoard,
+  'light-maze': LightMazeBoard,
+  'arabic-match': MatchingBoard,
+  sort: SortBoard,
+};
+
+export function GamePlayer({ game }: { game: GameDefinition }) {
+  return <GameShell key={game.slug} game={game} Board={boards[game.slug]} />;
+}

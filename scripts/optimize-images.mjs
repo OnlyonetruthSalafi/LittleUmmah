@@ -92,6 +92,7 @@ const JOBS = [
   { dir: "public/games/sand-trails", width: 1120, quality: 83 },
   { dir: "public/games/sandcastle", width: 1120, quality: 83 },
   { dir: "public/games/marble-run", width: 1120, quality: 83 },
+  { dir: "public/games/toy-machines", width: 1200, quality: 87 },
   { dir: "public/games/track-builder", width: 1280, quality: 84 },
   { dir: "public/games/color-match", width: 1280, quality: 90 },
   { dir: "public/games/common/objects", width: 320, quality: 86 },

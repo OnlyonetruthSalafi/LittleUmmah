@@ -1396,5 +1396,16 @@
   "public/Character/friends/safi-wait.png": "cd82b1a183fa52dffeef7ec7f1a44781a427c285b5af3d5c63228a3debf4d87a",
   "public/games/vip/garden/hand-fork.png": "de261ac6da07f1286c5260ea3e258de7ba4f621e26c5bc88d48ea2c1510c832e",
   "public/games/vip/restaurant/pavilion.png": "7c13ace9bb2dea9a13aed45aba2dabc67bf92a0180229d86a9162f1e8e53e8e0",
-  "public/games/vip/restaurant-bg/service-counter.png": "164a85c4d91cbd2f9281682f241d7525f8d0e43510dc3c78ca20d34ed5a4cf68"
+  "public/games/vip/restaurant-bg/service-counter.png": "164a85c4d91cbd2f9281682f241d7525f8d0e43510dc3c78ca20d34ed5a4cf68",
+  "public/games/toy-machines/press.png": "ad3502104b13a8babca85cefa9acce5ff29160c5c68f8d894f38b7c0f480034f",
+  "public/games/toy-machines/quay.png": "a523991bb4fbb65af82ee67401fba9cb4ac936036aefbb18e5b2c8ed6a4f3622",
+  "public/games/toy-machines/carriage.png": "8eb4203df9089219e89698b4894794ff20b0a9a06e307951c25f0220f3febc6c",
+  "public/games/toy-machines/flywheel.png": "f15daae0cda604d8922969ca34f4e41afa06da7902a0b54d9d5555907056f1d2",
+  "public/games/toy-machines/die.png": "0e691522c2441cf6c7520b3cb70136adabf2538ebcb253980fc1b6d7206cfbf6",
+  "public/games/toy-machines/lever.png": "6d8daf8b31952ffe6ac016f8d3d7a01343909d3b154d64b2e7e5c43cf36c6669",
+  "public/games/toy-machines/quay-two.png": "ca35a0718cf8cb68726e27b30c6a8a9a31b273244f4d00a80a017f377343ec68",
+  "public/games/toy-machines/counting-mill.png": "e5523f881dc6ee8211497aa0d60f5457ee776743773db9d8020e2cd5a56f90f7",
+  "public/games/toy-machines/discovery-gallery.png": "12e1e447ed2fe4dca47e7d0047be086c7c25613df65e096a74697382447768ab",
+  "public/games/toy-machines/mill-wheel.png": "36092a137833abc8b7cfbaf96d2d48629ac4fd870826dd9298c3ac92d3094722",
+  "public/games/toy-machines/gallery-camera.png": "f7a44a77b9e21322578b8cc15ccfb2d2a4e7cfb4eff8012e4132bc99cc12b591"
 }

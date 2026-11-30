@@ -62,6 +62,7 @@ next-env.d.ts
 /public/games/sandcastle/*.png
 /public/games/marble-run/*.png
 /public/games/track-builder/*.png
+/public/games/toy-machines/*.png
 /public/games/classroom/*.png
 /public/sponsors/*.png
 /public/faith/*.png

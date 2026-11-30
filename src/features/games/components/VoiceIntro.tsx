@@ -1,7 +1,7 @@
 'use client';
 import { useDict } from '@/i18n/LocaleProvider';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { GameImage as Image } from './GameImage';
 import { SpeakerIcon } from '@/components/icons/SpeakerIcon';
 import { Thumbnail } from './Artwork';
@@ -31,8 +31,8 @@ import { useLocale } from "@/i18n/LocaleProvider";
 /** เพดานเวลา เผื่อ event 'ended' ไม่มาเลย ปุ่มจะได้ไม่หายไปตลอดกาล */
 const VOICE_CEILING_MS = 45000;
 
-export function VoiceIntro({ game, soundOn, speechBroken, paused = false, onStart }: {
-  paused?: boolean; game: GameDefinition; soundOn: boolean; speechBroken: boolean; onStart: () => void;
+export function VoiceIntro({ game, soundOn, speechBroken, paused = false, onStart, levelChoices }: {
+  levelChoices?: ReactNode; paused?: boolean; game: GameDefinition; soundOn: boolean; speechBroken: boolean; onStart: () => void;
 }) {
   const { t, sub, pick, pickSub } = useDict();
   const locale = useLocale();
@@ -98,6 +98,7 @@ export function VoiceIntro({ game, soundOn, speechBroken, paused = false, onStar
     </div>
 
     <div className="gc-voice-actions">
+      {levelChoices}
       <button type="button" className="gc-start-3d" onClick={onStart} data-ready={ready}>
         {t.games.voiceIntro.start}{sub && <small lang="en">{sub.games.voiceIntro.start}</small>}
       </button>

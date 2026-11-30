@@ -1,130 +1,110 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import { useDict, useLocale } from '@/i18n/LocaleProvider';
+import { useEffect, useRef, useState } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
 import { useSound } from '@/components/sound/SoundProvider';
+import { SpeakerIcon } from '@/components/icons/SpeakerIcon';
 import { playNarration } from '@/lib/speech';
-import { fmt } from '@/i18n/dict';
-import { DragItem } from '../components/DragItem';
 import type { PlayProps } from '../components/GameShell';
+import { MachineLabel, useMachineStep } from '../components/MachineControls';
+import { MillScene, type MillPhase } from '../components/MillGalleryScenes';
 import { useGameAudio } from '../audio/useGameAudio';
-import { addCoin, COIN_ROUNDS, coinNumbers, coinText as text, nextCoinTarget } from '../data/coinBox';
-import { COIN_SLOT } from '../data/coinBoxArt';
+import { COIN_ROUNDS, coinNumbers, coinText, nextCoinTarget } from '../data/coinBox';
 
-type Phase = 'prompt' | 'ready' | 'count' | 'praise' | 'retry';
-export default function CoinBoxBoard({ level, paused, onProgress, onComplete, onTap }: PlayProps) {
-  const { pick, pickSub, sub } = useDict();
-  const locale = useLocale();
+function rememberTarget(level: number, previous: number) {
+  const next = nextCoinTarget(level, previous);
+  try { sessionStorage.setItem('coin-box:last', String(next)); } catch { /* Optional between visits. */ }
+  return next;
+}
+
+export default function CoinBoxBoard({level, paused, onProgress, onComplete, onTap}: PlayProps) {
   const { enabled } = useSound();
+  const locale = useLocale();
   const { effect } = useGameAudio(paused);
-  const [round, setRound] = useState(0);
-  const [target, setTarget] = useState(0);
-  const [count, setCount] = useState(0);
-  const [phase, setPhase] = useState<Phase>('prompt');
-  const [selected, setSelected] = useState(false);
-  const [loaded, setLoaded] = useState<string[]>([]);
-  const [failed, setFailed] = useState(false);
-  const [replay, setReplay] = useState(0);
-  const lock = useRef(true);
-  const countRef = useRef(0);
-  const coinRef = useRef<HTMLDivElement>(null);
+  const [target,setTarget] = useState(0);
+  const [round,setRound] = useState(0);
+  const [count,setCount] = useState(0);
+  const [staged,setStaged] = useState(0);
+  const [turns,setTurns] = useState(0);
+  const [phase,setPhase] = useState<MillPhase>('prompt');
+  const [excess,setExcess] = useState(false);
   const initialized = useRef(false);
-  const assetsReady = loaded.length === 3 || failed;
-  const label = (value: typeof text.coin, n?: number) => fmt(pick(value), { n: n ?? 0 });
-  const secondary = (value: typeof text.coin, n?: number) => sub && <small lang="en">{fmt(pickSub(value)!, { n: n ?? 0 })}</small>;
-
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-    // Random choice happens after hydration, with a session-wide previous target.
-    let previous = 0;
-    try { previous = Number(sessionStorage.getItem('coin-box:last')); } catch {}
-    const next = nextCoinTarget(level, previous);
-    try { sessionStorage.setItem('coin-box:last', String(next)); } catch {}
-    setTarget(next);
+    let last = 0;
+    try { last = Number(sessionStorage.getItem('coin-box:last')); } catch { /* Continue without storage. */ }
+    setTarget(rememberTarget(level,last));
   }, [level]);
-  useEffect(() => { onProgress(round, COIN_ROUNDS); }, [round, onProgress]);
-  // A stalled picture never hides the functional text/coin fallback indefinitely.
-  useEffect(() => {
-    if (loaded.length === 3 || failed) return;
-    const timer = setTimeout(() => setFailed(true), 8000);
-    return () => clearTimeout(timer);
-  }, [loaded.length, failed]);
-  const ready = useCallback(() => {
-    lock.current = false; setPhase('ready');
-    requestAnimationFrame(() => coinRef.current?.querySelector('button')?.focus({ preventScroll: true }));
-  }, []);
+  useEffect(() => { onProgress(round,COIN_ROUNDS); }, [round,onProgress]);
 
+  useMachineStep(phase,paused,phase === 'load' ? 465 : phase === 'roll' ? 775 : 0,() => {
+    if (phase === 'load') { setPhase('ready'); return; }
+    setStaged(n=>n-1); setCount(n=>n+1); setPhase('count');
+  });
   useEffect(() => {
-    if (paused || !target || !assetsReady || phase === 'ready') return;
-    let active = true, timer = 0, ceiling = 0;
-    const finish = () => {
+    if (paused || !target || !['prompt','count','praise','retry'].includes(phase)) return;
+    let active=true, timer=0, guard=0;
+    let stop=()=>{};
+    function finish() {
       if (!active) return;
-      active = false;
-      window.clearTimeout(timer); window.clearTimeout(ceiling);
-      if (phase === 'count' && count === target) { effect('correct'); setPhase('praise'); }
-      else if (phase === 'praise') {
-        if (round + 1 === COIN_ROUNDS) { onProgress(COIN_ROUNDS, COIN_ROUNDS); onComplete(); }
-        else {
-          const next = nextCoinTarget(level, target);
-          try { sessionStorage.setItem('coin-box:last', String(next)); } catch {}
-          countRef.current = 0; setCount(0); setRound(r => r + 1); setTarget(next); setPhase('prompt');
-        }
-      } else ready();
-    };
-    const clip = phase === 'prompt' ? `coin-target-${target}` : phase === 'count' ? `coin-count-${count}` : `coin-${phase}`;
-    const delay = phase === 'count' ? 500 : phase === 'praise' ? 1500 : 1100;
-    const fallback = () => { window.clearTimeout(timer); timer = window.setTimeout(finish, delay); };
-    let stop = () => {};
-    // Wait for the shared countdown's final spoken cue before the first prompt.
-    timer = window.setTimeout(() => {
-      if (enabled && locale === 'th') stop = playNarration(`/audio/th/${clip}.mp3`, { onEnded: finish, onStopped: fallback, onFail: fallback });
+      active=false;
+      window.clearTimeout(timer); window.clearTimeout(guard);
+      if (phase==='count' && count===target) { effect('correct'); setPhase('praise'); return; }
+      if (phase==='count' && staged>0) { setPhase('roll'); return; }
+      if (phase==='praise') {
+        if (round+1===COIN_ROUNDS) { onProgress(COIN_ROUNDS,COIN_ROUNDS); onComplete(); return; }
+        setRound(n=>n+1); setCount(0); setTarget(rememberTarget(level,target)); setPhase('prompt'); return;
+      }
+      setPhase('ready');
+    }
+    const clip = phase==='prompt' ? 'coin-target-'+target : phase==='count' ? 'coin-count-'+count : 'coin-'+phase;
+    const fallback = () => { if (active) { window.clearTimeout(timer); timer=window.setTimeout(finish,phase==='praise'?700:380); } };
+    timer=window.setTimeout(()=>{
+      if (enabled && locale==='th') stop=playNarration('/audio/th/'+clip+'.mp3',{onEnded:finish,onFail:fallback,onStopped:fallback});
       else fallback();
-    }, phase === 'prompt' && round === 0 && replay === 0 ? 1900 : 0);
-    ceiling = window.setTimeout(finish, 16000);
-    return () => { active = false; window.clearTimeout(timer); window.clearTimeout(ceiling); stop(); };
-  }, [paused, target, assetsReady, phase, count, round, level, enabled, locale, effect, onComplete, onProgress, ready, replay]);
+    },enabled && phase==='prompt' && !round && !turns ? 1900 : 0);
+    guard=window.setTimeout(finish,16000);
+    return ()=>{active=false;window.clearTimeout(timer);window.clearTimeout(guard);stop();};
+  },[paused,target,phase,count,staged,level,round,turns,enabled,locale,effect,onComplete,onProgress]);
 
-  const drop = (_id: string, destination: string) => {
-    if (paused || lock.current || phase !== 'ready' || destination !== 'coin-slot') return;
-    lock.current = true;
-    const next = addCoin(countRef.current, target);
-    countRef.current = next; setCount(next); setSelected(false); setPhase('count'); onTap();
-  };
-  const changeCount = (next: number) => {
-    if (paused || lock.current) return;
-    lock.current = true; countRef.current = next; setCount(next); setSelected(false); setPhase('retry');
-  };
-  const disabled = paused || phase !== 'ready' || !assetsReady;
-  const status = !assetsReady ? text.loading : phase === 'praise' ? text.praise : phase === 'retry' ? text.retry : selected ? text.select : text.drag;
-  return <div className="cb-scene" data-round={round + 1} data-target={target} data-count={count} data-phase={phase}>
-    <div className="cb-goal">
-      <Image src="/Character/point.webp" alt="" width={80} height={90} className="cb-guide" />
-      <div><p>{label(text.round, round + 1)}{secondary(text.round, round + 1)}</p>
-        <h2>{label(text.target, target)}{secondary(text.target, target)}</h2>
-        <div className="cb-number" aria-hidden="true"><strong>{target || '…'}</strong><span className="cb-dots">{Array.from({ length: target }, (_, i) => <i key={i} />)}</span></div>
-      </div>
-      <button className="gc-button cb-listen" disabled={disabled} onClick={() => { lock.current = true; setReplay(r => r + 1); setPhase('prompt'); }}>{label(text.listen)}{secondary(text.listen)}</button>
+  const ready = !paused && phase==='ready';
+  function feed() {
+    if (!ready || staged===3) return;
+    onTap(); setExcess(false); setStaged(n=>n+1); setTurns(n=>n+1); setPhase('load');
+  }
+  function release() {
+    if (!ready || !staged) return;
+    if (count+staged>target) { effect('incorrect'); setExcess(true); setPhase('retry'); return; }
+    onTap(); setExcess(false); setPhase('roll');
+  }
+  function undo() {
+    if (!ready || !(staged || count)) return;
+    onTap(); setExcess(false);
+    if (staged) setStaged(n=>n-1); else setCount(n=>n-1);
+  }
+  function reset() {
+    if (!ready) return;
+    onTap(); setCount(0); setStaged(0); setExcess(false); setPhase('retry');
+  }
+  const hint = excess ? {th:'เหรียญเกิน ลองเอาออกจากราง',en:'Too many. Take a coin off the rail'}
+    : phase==='praise' ? coinText.praise : phase==='count' ? coinNumbers[count-1]
+    : staged ? {th:'บนราง '+staged+' · ในกล่อง '+count,en:staged+' on rail · '+count+' in box'}
+    : {th:'หมุนล้อป้อนเหรียญ · ในกล่อง '+count,en:'Turn to load · '+count+' in box'};
+  const goal = <MachineLabel label={{th:'เป้าหมาย '+(target||'…')+' เหรียญ',en:'Goal · '+(target||'…')+' coins'}}/>;
+  return <div className="toy-machine mill-game" data-round={round+1} data-phase={phase} data-count={count} data-target={target} data-staged={staged}>
+    <div className="machine-status mill-status">
+      {enabled && locale === 'th' ? <button type="button" data-mill="listen" aria-disabled={!ready} onClick={()=>{if(ready) setPhase('prompt');}}>
+        <SpeakerIcon/><span>{goal}</span>
+      </button> : <strong className="mill-goal">{goal}</strong>}
+      <span role="status"><MachineLabel label={hint}/></span>
     </div>
-    <div className="cb-play">
-      <div className="cb-island">
-        <Image className="cb-island-art" src="/games/coin-box/island.webp" alt="" width={1000} height={1000} unoptimized preload onLoad={() => setLoaded(v => v.includes('island') ? v : [...v, 'island'])} onError={() => setFailed(true)} />
-        <button className="cb-slot" data-drop-id="coin-slot" style={{ left: `${COIN_SLOT.x}%`, top: `${COIN_SLOT.y}%`, width: `${COIN_SLOT.w}%` }} disabled={disabled} aria-label={label(text.slot)} data-selected={selected} onClick={() => { if (selected) drop('coin', 'coin-slot'); else coinRef.current?.querySelector('button')?.focus({ preventScroll: true }); }}>
-          <span aria-hidden="true">↓</span><span>{label(text.slot)}{secondary(text.slot)}</span>
-        </button>
-        <div className="cb-counter" aria-live="polite"><strong>{count}</strong><span>{label(text.count, count)}{secondary(text.count, count)}</span><span className="cb-count-dots" aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} />)}</span></div>
-      </div>
-      <div className="cb-tray" ref={coinRef}>
-        <Image src="/games/coin-box/tray.webp" alt="" width={1000} height={500} unoptimized className="cb-tray-art" onLoad={() => setLoaded(v => v.includes('tray') ? v : [...v, 'tray'])} onError={() => setFailed(true)} />
-        {[0, 1, 2].map(i => <Image key={i} className="cb-reserve" src="/games/coin-box/coin.webp" alt="" width={72} height={72} unoptimized draggable={false} />)}
-        <DragItem id="coin" label={label(text.coin)} selected={selected} disabled={disabled} onSelect={() => { setSelected(true); onTap(); }} onDrop={drop}>
-          <Image src="/games/coin-box/coin.webp" alt="" width={1000} height={1000} unoptimized draggable={false} onLoad={() => setLoaded(v => v.includes('coin') ? v : [...v, 'coin'])} onError={() => setFailed(true)} />
-          {failed && <span className="cb-fallback">★</span>}
-        </DragItem>
-      </div>
+    <MillScene {...{target,count,staged,turns,phase}} load={ready && staged<3?feed:undefined} open={ready && staged>0?release:undefined}/>
+    <div className="machine-console mill-controls">
+      <button type="button" data-mill="feed" aria-disabled={!ready || staged===3} onClick={feed}><MachineLabel label={{th:'หมุนเติม',en:'Load one'}}/></button>
+      <button type="button" data-mill="open" className="machine-actuate" aria-disabled={!ready || !staged} onClick={release}><MachineLabel label={{th:'เปิดราง',en:'Release'}}/></button>
+      <button type="button" data-mill="undo" aria-disabled={!ready || !(count || staged)} onClick={undo}><MachineLabel label={{th:'เอาออก 1',en:'Take one out'}}/></button>
+      <button type="button" data-mill="reset" aria-disabled={!ready} onClick={reset}><MachineLabel label={coinText.reset}/></button>
     </div>
-    <p className="cb-status" role="status">{phase === 'count' ? label(coinNumbers[count - 1]) : label(status)}{secondary(phase === 'count' ? coinNumbers[count - 1] : status)}</p>
-    <div className="cb-actions"><button className="gc-button" disabled={disabled || count === 0} onClick={() => changeCount(count - 1)}>{label(text.undo)}{secondary(text.undo)}</button><button className="gc-button" disabled={disabled} onClick={() => changeCount(0)}>{label(text.reset)}{secondary(text.reset)}</button></div>
   </div>;
 }

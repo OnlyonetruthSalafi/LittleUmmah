@@ -1,5 +1,6 @@
 import type { GameSlug, Label } from './catalog';
-export type Visual = { kind: 'shape' | 'icon' | 'text' | 'piece'; value: string; color?: string; size?: number; index?: number; columns?: number; rows?: number };
+import { BEAD_COLORS, BEAD_SHAPES, bead, type BeadId } from './beadLacing.ts';
+export type Visual = { kind: 'bead' | 'shape' | 'icon' | 'text' | 'piece'; value: string; color?: string; size?: number; index?: number; columns?: number; rows?: number };
 export type Item = { id: string; label: Label; visual: Visual; target: string };
 export type Target = { id: string; label: Label; visual?: Visual };
 export type BoardContent = { items: Item[]; targets: Target[]; puzzle?: { columns: number; rows: number }; sequential?: boolean };
@@ -28,6 +29,28 @@ export const symbols = [
   { id: 'letters', th: 'บล็อกอักษร', en: 'Letter block' }, { id: 'maze', th: 'เขาวงกต', en: 'Maze' },
 ] as const;
 export const findScenes = [[0, 1, 2, 3], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7]];
+
+const packingStock = [
+  ['blue', 'circle'], ['gold', 'circle'], ['white', 'square'],
+  ['blue', 'square'], ['gold', 'star'], ['white', 'star'],
+] as const;
+
+function packingContent(level: number): BoardContent {
+  const targets = new Map<string, Target>();
+  const items = packingStock.map(([color, shape], index) => {
+    const big = index % 2 === 1;
+    const target = level === 1 ? color : level === 2 ? shape : big ? 'large' : 'small';
+    const label = level === 1 ? BEAD_COLORS[color] : level === 2 ? BEAD_SHAPES[shape]
+      : big ? { th: 'ใหญ่', en: 'Large' } : { th: 'เล็ก', en: 'Small' };
+    const size = level === 3 && !big ? .48 : 1;
+    const id: BeadId = `${color}-${shape}`;
+    const sample: BeadId = level === 1 ? `${color}-circle` : level === 2 ? `white-${shape}` : 'blue-square';
+    targets.set(target, { id: target, label, visual: { kind: 'bead', value: bead(sample).src, size } });
+    return { id, target, label, visual: { kind: 'bead' as const, value: bead(id).src, size } };
+  });
+  return { items, targets: [...targets.values()] };
+}
+
 export function boardContent(slug: GameSlug, level: number, arabicSet = 0): BoardContent {
   if (slug === 'puzzle') {
     const columns = level === 1 ? 2 : 3;
@@ -46,14 +69,11 @@ export function boardContent(slug: GameSlug, level: number, arabicSet = 0): Boar
     const targets: Target[] = letters.map(value => ({ id: value, label: { th: `อักษร ${value}`, en: `Letter ${value}` }, visual: { kind: 'text', value } }));
     return { targets, items: targets.map(t => ({ ...t, target: t.id, visual: t.visual! })) };
   }
-  if (slug === 'sort' && level === 3) {
-    const sizes = [{ th: 'เล็ก', en: 'Small' }, { th: 'ใหญ่', en: 'Large' }];
-    return { targets: sizes.map((label, i) => ({ id: `size-${i}`, label, visual: { kind: 'shape', value: 'square', size: i ? 1 : 0.45, color: '#62aaf2' } })), items: Array.from({ length: 6 }, (_, i) => ({ id: `size-item-${i}`, target: `size-${i % 2}`, label: sizes[i % 2], visual: { kind: 'shape', value: shapes[i % 3].id, color: colors[i % 4].hex, size: i % 2 ? 1 : 0.45 } })) };
-  }
-  if (slug === 'shape-match' || (slug === 'sort' && level === 2)) {
-    const selected = shapes.slice(0, slug === 'sort' ? 3 : level === 1 ? 3 : 5);
+  if (slug === 'sort') return packingContent(level);
+  if (slug === 'shape-match') {
+    const selected = shapes.slice(0, level === 1 ? 3 : 5);
     const targets: Target[] = selected.map(s => ({ id: s.id, label: { th: s.th, en: s.en }, visual: { kind: 'shape', value: s.id, color: '#c9dfed' } }));
-    return { targets, items: Array.from({ length: slug === 'sort' ? 6 : 5 }, (_, i) => ({ id: `shape-${i}`, target: selected[i % selected.length].id, label: targets[i % selected.length].label, visual: { kind: 'shape', value: selected[i % selected.length].id, color: colors[i % 4].hex } })) };
+    return { targets, items: Array.from({ length: 5 }, (_, i) => ({ id: `shape-${i}`, target: selected[i % selected.length].id, label: targets[i % selected.length].label, visual: { kind: 'shape', value: selected[i % selected.length].id, color: colors[i % 4].hex } })) };
   }
   const selected = slug === 'color-match'
     ? [colors[0], colors[2], colors[1], colors[3]].slice(0, level + 1)
@@ -62,7 +82,7 @@ export function boardContent(slug: GameSlug, level: number, arabicSet = 0): Boar
     id: color.id, label: { th: color.th, en: color.en },
     visual: { kind: 'shape', value: color.shape, color: color.hex },
   }));
-  const itemCount = slug === 'color-match' ? selected.length * 2 : slug === 'sort' ? 6 : level + 3;
+  const itemCount = slug === 'color-match' ? selected.length * 2 : level + 3;
   const items: Item[] = Array.from({ length: itemCount }, (_, i) => {
     const color = selected[i % selected.length];
     return {

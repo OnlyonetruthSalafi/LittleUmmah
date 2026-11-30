@@ -15,7 +15,7 @@ const css = await readFile('src/features/games/balance-scale.css', 'utf8');
 assert.doesNotMatch(css, /gc-game-header|ui-label|transition-all/);
 const style = page => page.locator('.gc-game-header').evaluate(el => {
   const h = el.querySelector('h1'), s = getComputedStyle(h), p = getComputedStyle(document.querySelector('.gc-progress-row'));
-  return { font: s.fontSize, sub: getComputedStyle(h.querySelector('small')).fontSize, color: s.color, background: s.background, border: s.border, buttons: [...el.querySelectorAll('.ui-pill')].map(e => e.className), progress: { font: p.fontSize, color: p.color, background: p.background, padding: p.padding } };
+  return { font: s.fontSize, sub: getComputedStyle(h.querySelector('small')).fontSize, color: s.color, background: s.background, border: s.border, buttons: [...el.querySelectorAll('.ui-pill')].map(e => e.className), progress: { font: p.fontSize, color: p.color, background: p.background } };
 });
 async function scaleGeometry(page, tag) {
   const g = await page.locator('.bs-scene').evaluate(scene => {
@@ -100,10 +100,11 @@ async function start(page) {
 }
 async function compareHeader(page,context,tag,width) {
   const current=await style(page), a=await page.screenshot({clip:{x:0,y:0,width,height:150}});
-  const coin=await context.newPage();await coin.goto(base+'/games/coin-box');await coin.locator('.gc-start-3d').click();await coin.locator('.cb-scene').waitFor();await coin.locator('.gc-countdown').waitFor({state:'detached'});
-  assert.deepEqual(await style(coin),current,`${tag}: shared coin-box header/progress styles`);
-  const b=await coin.screenshot({clip:{x:0,y:0,width,height:150}});
-  await sharp({create:{width,height:312,channels:4,background:'#fff'}}).composite([{input:a,left:0,top:0},{input:b,left:0,top:162}]).png().toFile(`${shots}/${tag}-header-comparison.png`);await coin.close();
+  // Both journeys use the standard header; each board sizes its own progress area.
+  const builders=await context.newPage();await builders.goto(base+'/games/block-builders');await builders.locator('.gc-start-3d').click();await builders.locator('.bb-scene').waitFor();await builders.locator('.gc-countdown').waitFor({state:'detached'});
+  assert.deepEqual(await style(builders),current,`${tag}: shared block-builders header/progress styles`);
+  const b=await builders.screenshot({clip:{x:0,y:0,width,height:150}});
+  await sharp({create:{width,height:312,channels:4,background:'#fff'}}).composite([{input:a,left:0,top:0},{input:b,left:0,top:162}]).png().toFile(`${shots}/${tag}-header-comparison.png`);await builders.close();
 }
 async function journey(page,context,tag,{touch=true,screens=true,checks=true}={}) {
   for(let level=1;level<=3;level++) {
