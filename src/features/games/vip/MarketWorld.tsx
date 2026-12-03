@@ -41,7 +41,8 @@ export function MarketWorld() {
   const { garden } = useGarden();
   const { eaten } = useLunch();
   const testing = useGameTestMode();
-  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins, eaten, testing);
+  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins, eaten, shop.races, testing);
+  const coinGoal = goal?.stop === 'garden' || goal?.stop === 'restaurant';
   const isOpen = (stop: Stop) => open.includes(stop);
   const limit = stops[open[open.length - 1]];
   const [fogText, setFogText] = useState(vip.mist);
@@ -175,7 +176,7 @@ export function MarketWorld() {
     </header>
     <div className={atlas.viewport} ref={viewport}>
       <div className={atlas.board} data-overview={overview} ref={board}>
-        <Artwork garden={isOpen('garden')} restaurant={isOpen('restaurant')} race={isOpen('race')} />
+        <Artwork garden={isOpen('garden')} restaurant={isOpen('restaurant')} race={isOpen('race')} harbor={isOpen('harbor')} />
         <button className={atlas.surface} aria-label={vip.mapHelp[lang]} onKeyDown={steer} onKeyUp={e=>releaseArrow(e.key)} onBlur={()=>releaseArrow()} onClick={tap}
           onPointerDown={panStart} onPointerMove={pan} onPointerCancel={() => {drag.current=null;}} />
         <span className={atlas.avatar} aria-hidden="true" style={{left:percentX(point.x),top:percentY(point.y)}}>
@@ -187,7 +188,7 @@ export function MarketWorld() {
             style={{left:percentX(place.pin.x),top:percentY(place.pin.y)}}
             aria-label={locked && goal ? place.name[lang] + ' · ' + goal.hint[lang] : place.name[lang]} onClick={() => visit(place.stop)}>
             {locked && <LockIcon />}<Label text={place.name} />
-            {goal?.stop === place.stop && <span className={atlas.pinCoins} aria-hidden="true">{goal.stop !== 'race' && <ShopCoin />} {goal.earned}/{goal.target}</span>}
+            {goal?.stop === place.stop && <span className={atlas.pinCoins} aria-hidden="true">{coinGoal && <ShopCoin />} {goal.earned}/{goal.target}</span>}
           </button>;
         })}
       </div>
@@ -195,7 +196,7 @@ export function MarketWorld() {
     <footer className={atlas.hud}>
       <div className={atlas.hint} role="status">
         {goal && !fogHint ? <div className={atlas.goal} data-next-island={goal.stop}>
-          <div className={atlas.goalCount} aria-hidden="true">{goal.earned}/{goal.target}{goal.stop !== 'race' && <ShopCoin />}</div>
+          <div className={atlas.goalCount} aria-hidden="true">{goal.earned}/{goal.target}{coinGoal && <ShopCoin />}</div>
           <div><Label text={goal.hint} />
             <progress value={goal.earned} max={goal.target} aria-label={goal.hint[lang]} />
           </div>

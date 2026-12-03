@@ -7,7 +7,8 @@ import { allRequests, emptyGarden, gardenItems, GARDEN_KEY, readGarden } from '.
 import gardenLines from '../garden/lines.json';
 import { meals, RESTAURANT_KEY } from '../restaurant/model';
 import { emptyShop, fruitNames, menu, readLedger, SAVE_KEY, upgrades } from '../smoothie/model';
-import { courses } from '../race/course';
+import { circuits } from '../race/driving';
+import { draftKey, portCount, voyageFor } from '../harbor/model';
 import { gameStorage, gameTestEnabled, isGamePage, switchGameProfile } from '../testMode';
 import { Label } from '../vip/Labels';
 import { useGameTestMode } from './useGameTestMode';
@@ -23,7 +24,8 @@ function TestRoundPicker() {
   const options = place === 'shop' ? menu(shop).map(recipe => recipe.map(f => pick(fruitNames[f])).join(' + '))
     : place === 'garden' ? allRequests.map(r => pick(gardenLines.requests[r.id as keyof typeof gardenLines.requests]))
     : place === 'restaurant' ? meals.map(m => pick(m.name))
-    : courses.map((gates, i) => pick({ th: 'เส้นทาง ', en: 'Course ' }) + (i + 1) + ' · ' + gates.length + pick({ th: ' ด่าน', en: ' gates' }));
+    : place === 'harbor' ? Array.from({length:portCount}, (_,i) => pick(voyageFor(i).port))
+    : circuits.map(circuit => pick(circuit.name));
   function select(index: number) {
     if (!gameTestEnabled() || !options[index]) return;
     if (place === 'restaurant') {
@@ -33,7 +35,10 @@ function TestRoundPicker() {
     else if (place === 'garden') storage.setItem(GARDEN_KEY, JSON.stringify({
       ...readGarden(storage.getItem(GARDEN_KEY)), activeOrder: null, nextOrder: allRequests[index].id,
     }));
-    else {
+    else if (place === 'harbor') {
+      storage.setItem(SAVE_KEY, JSON.stringify({ ...readLedger(storage.getItem(SAVE_KEY)), voyages:index }));
+      storage.setItem(draftKey, '');
+    } else {
       const current = readLedger(storage.getItem(SAVE_KEY));
       storage.setItem(SAVE_KEY, JSON.stringify(place === 'race' ? { ...current, races: index } : { ...current, served: index, menuStart: 0 }));
     }

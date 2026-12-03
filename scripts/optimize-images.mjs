@@ -18,6 +18,7 @@ import { homeIslandNames, prepareHomeIsland, scanHomeAlpha } from "./home-island
    หุ่นยนต์ในการ์ดช่วงวัยแสดงราว 112px จึงพอที่ 400px */
 // Retired homepage PNGs are archived in output/home-2/unused-islands, outside JOBS.
 const JOBS = [
+  { dir: "public/games/vip/harbor", width: 1536, quality: 86 },
   { dir: "public/stories/little-bird", width: 1200, quality: 82 },
   { dir: "public/stories/palm-riddle", width: 1200, quality: 82 },
   { dir: "public/stories/mother-bird", width: 1200, quality: 82 },

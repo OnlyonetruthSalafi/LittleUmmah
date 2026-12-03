@@ -1,4 +1,5 @@
 import type { Text } from '@/i18n/config';
+import { courses } from '../race/course.ts';
 
 export type Fruit = 'orange' | 'banana' | 'berry' | 'mango' | 'melon';
 export type Upgrade = 'berry' | 'gold' | 'flowers' | 'mango' | 'lantern' | 'bigCup' | 'melon';
@@ -29,9 +30,9 @@ export const prices = Object.fromEntries(upgrades.map(u => [u.id, u.price])) as 
 export const decorations: Upgrade[] = ['flowers', 'lantern'];
 
 /** `menuStart` is the cup count when recipes were last added, so the next customer orders the newest recipe. */
-export type Ledger = { served: number; coins: number; earnedCoins: number; menuStart: number; races: number; mealsServed: number } & Record<Upgrade, boolean>;
+export type Ledger = { served: number; coins: number; earnedCoins: number; menuStart: number; races: number; raceBests: number[]; voyages: number; mealsServed: number } & Record<Upgrade, boolean>;
 export const emptyShop: Ledger = {
-  served: 0, coins: 0, earnedCoins: 0, menuStart: 0, races: 0, mealsServed: 0, berry: false, gold: false, flowers: false, mango: false, lantern: false, bigCup: false, melon: false,
+  served: 0, coins: 0, earnedCoins: 0, menuStart: 0, races: 0, raceBests: courses.map(() => 0), voyages: 0, mealsServed: 0, berry: false, gold: false, flowers: false, mango: false, lantern: false, bigCup: false, melon: false,
 };
 export const SAVE_KEY = 'little-ummah:games:smoothie:v1';
 export function readLedger(raw: string | null): Ledger {
@@ -45,7 +46,12 @@ export function readLedger(raw: string | null): Ledger {
       const earnedCoins = Number.isSafeInteger(v.earnedCoins) && v.earnedCoins >= 0 ? v.earnedCoins : Math.min(Number.MAX_SAFE_INTEGER, v.served * 5);
       const races = Number.isSafeInteger(v.races) && v.races >= 0 ? v.races : 0;
       const mealsServed = Number.isSafeInteger(v.mealsServed) && v.mealsServed >= 0 ? v.mealsServed : 0;
-      const shop: Ledger = { ...emptyShop, served: v.served, coins: v.coins, earnedCoins, menuStart, races, mealsServed };
+      const voyages = Number.isSafeInteger(v.voyages) && v.voyages >= 0 ? v.voyages : 0;
+      const raceBests = emptyShop.raceBests.map((_,i) => {
+        const ms = Array.isArray(v.raceBests) ? v.raceBests[i] : 0;
+        return Number.isSafeInteger(ms) && ms > 0 ? ms : 0;
+      });
+      const shop: Ledger = { ...emptyShop, served: v.served, coins: v.coins, earnedCoins, menuStart, races, raceBests, voyages, mealsServed };
       for (const { id } of upgrades) shop[id] = v[id] === true;
       return shop;
     }

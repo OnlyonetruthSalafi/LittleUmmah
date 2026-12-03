@@ -63,7 +63,7 @@ const clearing = "M81 354C112 345 147 364 179 350C215 334 258 330 283 306C308 28
 
 /** Mist banks are drawn in world coordinates; the revealed area follows the playable route. */
 /** `garden` clears the mist over the bridge and the garden islet once that route is open. */
-export function WorldFog({ garden = false, restaurant = false, race = false }: { garden?: boolean; restaurant?: boolean; race?: boolean }) {
+export function WorldFog({ garden = false, restaurant = false, race = false, harbor = false }: { garden?: boolean; restaurant?: boolean; race?: boolean; harbor?: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
   const paint = (name: string) => `url(#${id(name)})`;
@@ -83,6 +83,10 @@ export function WorldFog({ garden = false, restaurant = false, race = false }: {
       <mask id={id("reveal")} {...world} maskUnits="userSpaceOnUse">
         <rect {...world} fill="white"/>
         <path d={clearing} fill="black" filter={paint("soft")}/>
+        {harbor && <g data-fog-cleared="harbor" className={atlas.fogClearing} filter={paint("soft")}>
+          <path d="M560 604Q420 654 270 685" fill="none" stroke="black" strokeWidth="110"/>
+          <ellipse cx="265" cy="655" rx="142" ry="100" fill="black"/>
+        </g>}
         {garden && <path data-fog-cleared="garden" className={atlas.fogClearing} d={gardenClearing} fill="black" filter={paint("soft")}/>}
         {restaurant && <path data-fog-cleared="restaurant" className={atlas.fogClearing} d={restaurantClearing} fill="black" filter={paint("soft")}/>}
         {race && <g data-fog-cleared="race" className={atlas.fogClearing} filter={paint("soft")}>

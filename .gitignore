@@ -107,3 +107,4 @@ next-env.d.ts
 /tests/**/*.mov
 /tests/**/*.webm
 public/languages/*.png
+/public/games/vip/harbor/*.png

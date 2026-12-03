@@ -47,6 +47,11 @@
 .shopPin[data-locked] { background: #5d6f78; box-shadow: 0 4px 0 #3f4d55, 0 7px 15px #29534a38; }
 .shopPin[data-locked]::after { border-top-color: #3f4d55; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 1100px) {
+  .hud .actions { min-width:0;max-width:56%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:4px; }
+  .actions > * {flex:none;}
+  .actions a {order:-1;}
+}
 .shopPin::after { content: ''; position: absolute; top: 100%; left: calc(50% - 8px); border: 8px solid transparent; border-top-color: #134849; }
 @media (max-width: 560px) {
   .header, .hud { gap: 8px; }

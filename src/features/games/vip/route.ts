@@ -25,9 +25,13 @@ export const places: Place[] = [
     enter: { th: 'เข้าสนามแข่ง', en: 'Enter the race track' }, walk: { th: 'เดินไปสนามแข่ง', en: 'Walk to the race track' },
     arrive: { th: 'ถึงสนามแข่งรถแล้ว', en: 'You’re at the race track' },
     pin: { x: 560, y: 536 }, hit: [470, 545, 652, 635] },
+  { stop: 'harbor', name: { th: 'ท่าเรือขนสินค้า', en: 'Cargo Harbor' }, href: '/games/vip/harbor',
+    enter: { th: 'เข้าท่าเรือ', en: 'Enter the harbor' }, walk: { th: 'เดินไปท่าเรือ', en: 'Walk to the harbor' },
+    arrive: { th: 'ถึงท่าเรือขนสินค้าแล้ว', en: 'You’re at the cargo harbor' },
+    pin: { x: 265, y: 604 }, hit: [170, 613, 353, 707] },
 ];
 export type IslandGoal = { stop: Exclude<Stop, 'shop'>; earned: number; target: number; hint: Text };
-export function islandProgress(smoothieCoins: number, gardenCoins: number, meals: number, testing = false): { open: Stop[]; goal?: IslandGoal } {
+export function islandProgress(smoothieCoins: number, gardenCoins: number, meals: number, races: number, testing = false): { open: Stop[]; goal?: IslandGoal } {
   if (process.env.NODE_ENV === 'development' && testing) return { open: places.map(p => p.stop) };
   if (smoothieCoins < gardenTarget) {
     const left = gardenTarget - smoothieCoins;
@@ -41,5 +45,7 @@ export function islandProgress(smoothieCoins: number, gardenCoins: number, meals
   }
   if (meals < 1) return { open: ['shop', 'garden', 'restaurant'], goal: { stop: 'race', earned: meals, target: 1,
     hint: { th: 'เสิร์ฟอาหารให้เพื่อน 1 มื้อเพื่อเปิดสนามแข่ง', en: 'Serve one meal to open the race track' } } };
-  return { open: ['shop', 'garden', 'restaurant', 'race'] };
+  if (races < 1) return { open: ['shop', 'garden', 'restaurant', 'race'], goal: { stop: 'harbor', earned: races, target: 1,
+    hint: { th: 'แข่งรถให้จบ 1 รอบ เพื่อเปิดท่าเรือขนสินค้า', en: 'Finish one race to open Cargo Harbor' } } };
+  return { open: places.map(place => place.stop) };
 }

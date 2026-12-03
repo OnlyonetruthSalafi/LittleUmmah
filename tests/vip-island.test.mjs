@@ -31,8 +31,9 @@ test('map taps and keyboard travel can reach both trail ends and intermediate st
   assert.deepEqual(pointOnTrail(stops.shop), {x:630, y:230});
   assert.deepEqual(pointOnTrail(stops.garden), {x:852, y:290});
   assert.deepEqual(pointOnTrail(stops.restaurant), {x:958, y:190});
-  assert.deepEqual(pointOnTrail(trailLength + 50), {x:560, y:604});
-  assert.equal(stops.race, trailLength);
+  assert.deepEqual(pointOnTrail(stops.race), {x:560, y:604});
+  assert.deepEqual(pointOnTrail(trailLength + 50), {x:270, y:685});
+  assert.equal(stops.harbor, trailLength);
 });
 test('sale and upgrade are credited once, only affordable items can be bought', () => {
   const order = ticket(emptyShop);

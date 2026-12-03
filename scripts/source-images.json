@@ -1407,5 +1407,7 @@
   "public/games/toy-machines/counting-mill.png": "e5523f881dc6ee8211497aa0d60f5457ee776743773db9d8020e2cd5a56f90f7",
   "public/games/toy-machines/discovery-gallery.png": "12e1e447ed2fe4dca47e7d0047be086c7c25613df65e096a74697382447768ab",
   "public/games/toy-machines/mill-wheel.png": "36092a137833abc8b7cfbaf96d2d48629ac4fd870826dd9298c3ac92d3094722",
-  "public/games/toy-machines/gallery-camera.png": "f7a44a77b9e21322578b8cc15ccfb2d2a4e7cfb4eff8012e4132bc99cc12b591"
+  "public/games/toy-machines/gallery-camera.png": "f7a44a77b9e21322578b8cc15ccfb2d2a4e7cfb4eff8012e4132bc99cc12b591",
+  "public/games/vip/harbor/coaster.png": "c9bcc01fa32f8690b5caa8dc5e1b6ceb03a23dde3aa478f2063f6b29d78aca63",
+  "public/games/vip/harbor/cove.png": "e308b6ff912b5e4e19a41353ecde27b04670b6b375cc7ed93b3fa52c8072a934"
 }

@@ -16,7 +16,7 @@ export function IslandAccess({ stop, children }: { stop: IslandGoal['stop']; chi
   const { garden } = useGarden();
   const { eaten } = useLunch();
   const testing = useGameTestMode();
-  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins, eaten, testing);
+  const { open, goal } = islandProgress(shop.earnedCoins, garden.earnedCoins, eaten, shop.races, testing);
   if (!goal || open.includes(stop)) return children;
   return <main className={styles.page}><div className={styles.mapPanel}>
     <h1><Label text={places.find(place => place.stop === stop)!.name} /></h1>

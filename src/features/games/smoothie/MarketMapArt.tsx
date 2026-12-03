@@ -11,7 +11,7 @@ const flowers = [[249,273],[237,281],[431,242],[446,245],[361,359],[374,363],[62
 const waves = [[31,90],[85,58],[208,74],[276,30],[429,44],[522,59],[712,82],[761,134],[26,183],[775,327],[683,419],[715,460],[482,476],[359,498],[102,469],[35,406],[97,114],[328,67],[650,56],[63,493],[544,509],[255,491]];
 
 /** The trail and the shop threshold align with the player's world coordinates. */
-export function MarketMapArt({ garden = false, restaurant = false, race = false }: { garden?: boolean; restaurant?: boolean; race?: boolean }) {
+export function MarketMapArt({ garden = false, restaurant = false, race = false, harbor = false }: { garden?: boolean; restaurant?: boolean; race?: boolean; harbor?: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
   const paint = (name: string) => `url(#${id(name)})`;
@@ -141,6 +141,14 @@ export function MarketMapArt({ garden = false, restaurant = false, race = false 
     {flowers.map(([x,y]) => <use key={x} href={`#${id("flower")}`} x={x} y={y}/>)}
 
     <GardenMapArt part="islet"/>
+    <g transform="translate(265 655)">
+      <ellipse rx="94" ry="48" fill="#c69a63" stroke="#a2e3d4" strokeWidth="9"/>
+      <ellipse cy="-5" rx="94" ry="44" fill="#efd897"/>
+      <path d="M-69 9h104v19H-69z" fill="#ac7546" stroke="#875632" strokeWidth="3"/>
+      <image href="/games/vip/harbor/coaster.webp" x="-67" y="-41" width="126" height="63"/>
+      <path d="M47 0v-46l36 11v5l-31-7v37Z" fill="#f4be58" stroke="#855f37" strokeWidth="3"/>
+      <path d="M77-30v16" stroke="#5c5450" strokeWidth="2"/><rect x="69" y="-15" width="16" height="15" rx="2" fill="#cd7950"/>
+    </g>
     <RestaurantMapArt/>
     <g transform="translate(560 590)">
       <ellipse cy="9" rx="102" ry="48" fill="#bf905b" stroke="#9ce0cd" strokeWidth="9" />
@@ -215,6 +223,6 @@ export function MarketMapArt({ garden = false, restaurant = false, race = false 
       <path d="M1-123q-1-6-4-8" stroke="#996e44" strokeWidth="2.5" strokeLinecap="round"/>
     </g>
     <use href={`#${id("grass-blades")}`} x="697" y="251"/>
-    <WorldFog garden={garden} restaurant={restaurant} race={race} />
+    <WorldFog garden={garden} restaurant={restaurant} race={race} harbor={harbor} />
   </svg>;
 }

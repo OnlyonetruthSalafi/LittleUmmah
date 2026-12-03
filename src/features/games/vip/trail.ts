@@ -9,9 +9,10 @@ const curves = [
   [876,282,902,264,924,243], [936,229,944,212,958,190],
   // The coastal boardwalk loops south to the kart circuit.
   [1012,202,1045,291,1000,357], [951,431,826,428,756,491], [688,552,632,611,560,604],
+  [501,621,464,650,415,658], [350,672,312,661,270,685],
 ];
 /** The curve after which each stop is reached. */
-const STOP_AFTER = { shop: 4, garden: 6, restaurant: 8, race: 11 } as const;
+const STOP_AFTER = { shop: 4, garden: 6, restaurant: 8, race: 11, harbor: 13 } as const;
 export const trailPath = 'M155 385' + curves.map(c => 'C' + c.join(' ')).join('');
 const samples = [{ ...start, distance: 0 }];
 const reached: Record<string, number> = {};
