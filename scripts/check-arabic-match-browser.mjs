@@ -42,7 +42,7 @@ export async function runArabicMatchBrowser(base) {
           await choices.nth(unit).focus();
           await page.keyboard.press('Enter');
           assert.deepEqual(await page.locator('.press-die text').allTextContents(),boardContent(slug,level,unit).items.map(i=>i.id));
-          if(english) assert.doesNotMatch(await page.locator('.toy-machine').innerText(),/[\u0e00-\u0e7f]/);
+          if(english) assert.doesNotMatch(await page.locator('.ws-board').innerText(),/[\u0e00-\u0e7f]/);
         }
         if(!unit) {
           const row = {slug,...await page.evaluate(measureLandscapePage)};
@@ -79,9 +79,9 @@ export async function runArabicMatchBrowser(base) {
         const cargo=await page.locator('.quay-game').getAttribute('data-load');
         const stock=boardContent('sort',1);
         const index=stock.targets.findIndex(b=>b.id===stock.items.find(i=>i.id===cargo).target);
-        await page.locator('.machine-hotspot').nth(index).tap();
+        await page.locator('[data-bay]').nth(index).tap();
         await page.locator('.quay-game[data-phase="aligned"]').waitFor();
-        await page.locator('.crane-carriage .machine-hotspot').tap();
+        await page.locator('[data-action="lower"]').tap();
         await page.waitForFunction(()=>document.querySelector('progress').value===1);
         await page.locator('.quay-game[data-phase="choose"]').waitFor();
       } else {
@@ -93,9 +93,9 @@ export async function runArabicMatchBrowser(base) {
           await page.locator('.press-game[data-phase="ready"]').waitFor();
           assert.ok(await rotate.evaluate(b=>b===document.activeElement));
         }
-        await page.locator('.machine-hotspot').first().tap();
+        await page.locator('[data-action="rotate"]').tap();
         await page.locator('.press-game[data-phase="ready"]').waitFor();
-        await page.locator('.machine-hotspot').last().tap();
+        await page.locator('[data-action="stamp"]').tap();
         await page.waitForFunction(()=>document.querySelector('progress').value===1);
         await page.locator('.press-game[data-phase="ready"]').waitFor();
         await page.locator('[data-action="sets"]').tap();
@@ -103,7 +103,7 @@ export async function runArabicMatchBrowser(base) {
         await page.waitForFunction(()=>document.querySelector('progress').value===0);
         assert.equal(await page.locator('dialog[open]').count(),0);
       }
-      await page.locator('.gc-bottom-controls button').last().click();
+      await page.locator('.gc-menu-button').click(); await page.locator('[data-menu=restart]').click();
       await page.locator('.gc-board:not([inert])').waitFor();
       assert.equal(await page.locator('progress').getAttribute('value'),'0');
       console.log('PASS hub, mechanical touch controls, normal motion and restart',slug);

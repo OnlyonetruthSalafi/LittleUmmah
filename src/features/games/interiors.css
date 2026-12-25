@@ -42,7 +42,8 @@
 .gc-level-number { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff7d5; border: 2px solid white; color: #1e5fbf; box-shadow: 0 3px 0 #d5b966; font: 800 27px var(--font-display); transition: transform 200ms ease-out; }
 .gc-level-stone strong { font-size: 14px; line-height: 1.4; }
 .gc-level-stone[aria-pressed='true'] { border-color: #1e5fbf; background: #fff; box-shadow: 0 5px 0 #1e5fbf, 0 8px 18px #1e5fbf25; }
-.gc-level-selected { position: absolute; bottom: 0; right: 8px; color: #1e5fbf; font-weight: 800; }
+/* มุมบนขวา ไม่ทับชื่อด่านบรรทัดล่าง */
+.gc-level-selected { position: absolute; top: 3px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #1e5fbf; color: #fff; font-size: 13px; font-weight: 800; line-height: 1; }
 .gc-adventure-start { width: 100%; font-size: 25px; border-radius: 24px; min-height: 78px; }
 
 /* Active play: guide, reward track and a large toy workbench. */

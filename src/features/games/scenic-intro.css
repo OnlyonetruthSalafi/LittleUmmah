@@ -1,0 +1,62 @@
+/* หน้าเริ่มเกมแบบฉาก: ภาพฉากใหญ่ครึ่งจอ อีกครึ่งมีแค่ชื่อ ด่าน และปุ่มเล่น
+   เกมกลุ่มนี้เล่นแนวนอนอย่างเดียว จึงไม่มีสไตล์แนวตั้ง */
+.harbor-intro {
+  position: absolute; inset: 76px 0 4px; margin: auto; color: var(--harbor-ink);
+  width: 100%; max-width: 1240px; max-height: 620px;
+  display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(262px, 1fr); gap: clamp(12px, 2.6vw, 44px);
+}
+.harbor-intro small { display: block; font-size: .76em; font-weight: 550; line-height: 1.2; }
+.harbor-preview { position: relative; min-height: 0; display: grid; place-items: center; }
+.harbor-preview[data-art='scene'] {
+  overflow: hidden; border: 4px solid #fffbeb; border-radius: 22px;
+  box-shadow: 0 5px #bca781, 0 14px 24px #234e4b30;
+}
+.harbor-preview[data-art='scene'] > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.harbor-preview .gc-diorama { position: relative; height: 100%; aspect-ratio: 1; max-width: 100%; }
+.harbor-preview .marble-practice { max-width: min(100%, calc((var(--gc-height) - 165px) * 1.5)); }
+.harbor-brief { min-width: 0; display: grid; align-content: center; gap: clamp(8px, 2.6dvh, 26px); }
+.harbor-brief h2 { font-size: clamp(21px, 3.1vw, 46px); font-weight: 850; line-height: 1.2; }
+.harbor-brief h2 small { color: #2f5b4c; font: 700 .6em/1.2 var(--font-display), sans-serif; }
+.harbor-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); min-width: 0; }
+.harbor-level {
+  min-width: 64px; min-height: 64px; padding: 6px 3px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  border: 2px solid #8eac9c; border-radius: 17px; background: #fffaf0; box-shadow: 0 3px 0 #8eac9c;
+  font-size: clamp(13px, 1.45vw, 20px); font-weight: 800; line-height: 1.2; text-align: center;
+}
+.harbor-level-index {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none;
+  background: #205b60; color: #fff; font: 800 15px/1 var(--font-display), sans-serif;
+}
+.harbor-level[aria-pressed='true'] { background: #205b60; color: white; border-color: #17454d; box-shadow: 0 3px 0 #17454d; }
+.harbor-level[aria-pressed='true'] .harbor-level-index { background: #ffdf90; color: #17454d; }
+.harbor-actions { display: flex; align-items: center; gap: 12px; }
+.harbor-actions .harbor-start { flex: 1; max-width: 340px; min-height: 68px; font-size: clamp(18px, 2vw, 28px); }
+.harbor-actions .ui-round { min-width: 64px; min-height: 64px; }
+.mill-itinerary { font-weight: 750; color: #295457; }
+.harbor-intro button:focus-visible { outline: 4px solid #164568; outline-offset: 2px; }
+.harbor-level:active { box-shadow: 0 1px 0 #285d64; }
+@media (hover: hover) { .harbor-level:hover { box-shadow: 0 5px 0 #285d64, 0 6px 10px #31524f38; } }
+@media (prefers-reduced-motion: no-preference) {
+  .harbor-level { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .harbor-level:active { transform: scale(.98); }
+}
+
+/* หน้าเริ่มแบบมีหุ่นสอน (VoiceIntro) ใช้โครงเดียวกัน: เกาะซ้าย ชื่อ ด่าน และปุ่มเล่นขวา */
+@media (orientation: landscape) {
+  .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-voice-intro {
+    position: absolute; inset: 76px 0 4px; height: auto; min-height: 0; margin: auto; width: 100%; max-width: 1240px; max-height: 620px;
+    display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(262px, 1fr); align-items: center; gap: clamp(12px, 2.6vw, 44px);
+  }
+  .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-voice-scene { justify-self: center; height: 100%; width: auto; max-width: 100%; max-height: none; aspect-ratio: 1; }
+  .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-voice-robot { left: -14%; bottom: 0; width: 38%; }
+  .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-voice-actions {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; justify-items: start; gap: clamp(8px, 2.6dvh, 26px) 12px; margin: 0;
+  }
+  .gc-voice-actions > .gc-voice-name, .gc-voice-actions > .gc-level-path { grid-column: 1 / -1; }
+  .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-start-3d { width: 100%; max-width: 340px; min-width: 0; min-height: 68px; padding: 6px 14px; }
+}
+.gc-voice-name { display: none; }
+@media (orientation: landscape) {
+  .gc-landscape .gc-voice-name { display: block; font-size: clamp(21px, 3.1vw, 46px); font-weight: 850; line-height: 1.2; color: var(--color-ink); text-shadow: 0 0 8px #fff, 0 0 3px #fff; }
+  .gc-voice-name small { display: block; font: 700 .6em/1.2 var(--font-display), sans-serif; }
+}

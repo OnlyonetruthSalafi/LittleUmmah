@@ -405,7 +405,7 @@ export const en: Dictionary = {
       soonBody: "Nuri is getting this game ready. Come back soon to play.",
       soonClose: "OK",
       metadataTitle: "Mini Game Center",
-      metadataDescription: "Nine learning games for children: colors, shapes, memory, puzzles, and Arabic letters."
+      metadataDescription: "Seventeen learning games for children: colors, shapes, memory, puzzles, and Arabic letters."
     },
     intro: {
       listen: "Listen",
@@ -445,6 +445,7 @@ export const en: Dictionary = {
       collected: "{stars} stars collected",
       collectedSecondary: "• {stars} stars collected"
     },
+    menu: { open: "Pause", title: "Game paused", resume: "Keep playing" },
     hubProgress: {
       stars: "Stars",
       collected: "{stars} stars collected"

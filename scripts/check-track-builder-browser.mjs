@@ -99,6 +99,7 @@ try {
       if (j < route.gaps.length-1) await page.locator('.rail-game[data-moving="false"][data-laid="'+(j+1)+'"]').waitFor();
     }
     await page.locator('.gc-result').waitFor();
+    if (i === 0) await page.screenshot({path:out+'/done.png'});
     if (i<2) await page.locator('.gc-result-actions .gc-primary').tap();
   }
   await page.goto(base+'/en/games/track-builder');

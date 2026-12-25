@@ -13,6 +13,8 @@ type GamePresentation = {
   */
   scenicIntro?: boolean;
   voiceIntro?: boolean;
+  /** คลิปสอนเล่นชุดใหม่เมื่อวิธีเล่นเปลี่ยน ไม่ใส่ = howto-<slug> */
+  howtoClip?: string;
   /** ภาพตัวอย่างของแต่ละด่านบนการ์ดเลือกด่าน (ตอนนี้ใช้กับจิ๊กซอว์: ภาพบนจิ๊กซอว์ + เส้นตัดชิ้นของด่านนั้น) */
   levelArt?: { src: string; columns: number; rows: number; label: Label }[];
   /** เกมพูดบทของตัวเอง: ตอนเริ่ม (เช่น นับถอยหลัง) GameShell ไม่อ่านคำสั่งทับ และหน้าผลลัพธ์เล่นแค่เสียงเอฟเฟค ไม่พูดคำชมทับ */
@@ -67,21 +69,21 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
     destinations: { th: 'สถานีปลายทาง', en: 'Destination station' }, pieces: { th: 'ชิ้นราง', en: 'Track pieces' },
   },
   'block-builders': {
-    voiceIntro: true, ownVoice: true, journey: true, starsPerLevel: 1,
+    fullscreen: true, landscapeBoard: true, voiceIntro: true, ownVoice: true, journey: true, starsPerLevel: 1,
     world: { th: 'เกาะช่างสร้างบ้าน', en: 'Block Builders Island' },
     description: { th: 'ดูรูปทรงและสี ต่อฐานก่อนวางชั้นบน', en: 'Match shapes and colors. Build supports before the top.' },
     levels: [{ th: 'บ้านน้อย', en: 'Little houses' }, { th: 'ประตูโค้ง', en: 'Arched doorways' }, { th: 'อาคารสองชั้น', en: 'Two-storey buildings' }],
     destinations: { th: 'ช่องเงาแบบบ้าน', en: 'Building outlines' }, pieces: { th: 'บล็อกไม้', en: 'Wooden blocks' },
   },
   'balance-scale': {
-    voiceIntro: true, ownVoice: true, journey: true, starsPerLevel: 1,
+    fullscreen: true, landscapeBoard: true, voiceIntro: true, howtoClip: 'howto-balance-scale-2', ownVoice: true, journey: true, starsPerLevel: 1,
     world: { th: 'เกาะตาชั่งสมดุล', en: 'Balance Scale Island' },
     description: { th: 'นับจุด รวมบล็อก แล้วเปรียบเทียบน้ำหนัก', en: 'Count dots, add blocks and compare weights.' },
     levels: [{ th: 'นับบล็อก', en: 'Count blocks' }, { th: 'รวมหน่วย', en: 'Add weights' }, { th: 'เปรียบเทียบ', en: 'Compare weights' }],
     destinations: { th: 'จานตาชั่ง', en: 'Weighing pans' }, pieces: { th: 'บล็อกน้ำหนัก', en: 'Weight blocks' },
   },
   'coin-box': {
-    scenicIntro: true, landscapeBoard: true, fullscreen: true, ownVoice: true, journey: true, starsPerLevel: 1,
+    scenicIntro: true, howtoClip: 'howto-coin-box-2', landscapeBoard: true, fullscreen: true, ownVoice: true, journey: true, starsPerLevel: 1,
     world: { th: 'โรงนับเหรียญกังหันทอง', en: 'The Golden Coin Mill' },
     description: { th: 'หมุนล้อเติมเหรียญบนราง แล้วเปิดรางให้เหรียญไหลลงกล่องจนได้จำนวนที่ขอ', en: 'Turn the wheel to load coins. Open the gate and count them into the box.' },
     levels: [{ th: 'นับ 1–3', en: 'Count 1–3' }, { th: 'นับ 1–5', en: 'Count 1–5' }, { th: 'นับ 1–10', en: 'Count 1–10' }],
@@ -90,7 +92,7 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
   'bead-lacing': {
     voiceIntro: true, journey: true, starsPerLevel: 1,
     // เต็มจอ + ล็อกแนวนอนบนจอสัมผัสแบบเกมเก็บแสง (เจ้าของโปรเจกต์สั่ง 8 พ.ย. 2026)
-    fullscreen: true,
+    fullscreen: true, landscapeBoard: true,
     world: { th: 'เกาะร้อยลูกปัด', en: 'Bead Workshop Island' },
     description: { th: 'ดูสีและรูปทรง แล้วร้อยตามแบบ', en: 'Look at the colors and shapes, then lace the pattern.' },
     levels: [{ th: 'ร้อย 3 เม็ด', en: 'Lace three beads' }, { th: 'ร้อย 5 เม็ด', en: 'Lace five beads' }, { th: 'ต่อแบบซ้ำ', en: 'Continue a repeating pattern' }],
@@ -117,14 +119,14 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
     destinations: { th: 'รูปนี้ลงช่องไหนดี?', en: 'Find the matching outline' }, pieces: { th: 'ชิ้นรูปทรงของเรา', en: 'Our shape pieces' },
   },
   memory: {
-    landscapeBoard: true,
+    fullscreen: true, landscapeBoard: true,
     world: { th: 'ลานสมบัติความจำ', en: 'The Memory Treasury' },
     description: { th: 'เปิดทีละสองภาพ แล้วตามหาคู่ของมัน', en: 'Reveal two treasures and find their pair.' },
     levels: [{ th: '6 ใบ · 3 คู่', en: '6 cards · 3 pairs' }, { th: '12 ใบ · 6 คู่', en: '12 cards · 6 pairs' }, { th: '16 ใบ · 8 คู่', en: '16 cards · 8 pairs' }],
     destinations: { th: 'สมบัติที่ซ่อนอยู่', en: 'Hidden treasures' }, pieces: { th: 'เปิดภาพหาคู่', en: 'Reveal a pair' },
   },
   puzzle: {
-    landscapeBoard: true,
+    fullscreen: true, landscapeBoard: true,
     world: { th: 'ช่างต่อเมืองน้อย', en: 'The Little City Builders' },
     description: { th: 'ต่อทีละชิ้น ให้เมืองสวยกลับมาครบ', en: 'Build a beautiful little city, piece by piece.' },
     levels: [{ th: '4 ชิ้น', en: '4 pieces' }, { th: '6 ชิ้น', en: '6 pieces' }, { th: '9 ชิ้น', en: '9 pieces' }],
@@ -133,7 +135,7 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
     destinations: { th: 'มาสร้างภาพนี้ด้วยกัน', en: 'Let’s build this picture' }, pieces: { th: 'ชิ้นภาพที่รอเราอยู่', en: 'Your picture pieces' },
   },
   'arabic-match': {
-    scenicIntro: true,
+    scenicIntro: true, howtoClip: 'howto-arabic-match-2',
     landscapeBoard: true,
     fullscreen: true,
     world: { th: 'โรงพิมพ์อักษรอาหรับ', en: 'The Arabic Letterpress' },
@@ -151,7 +153,7 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
     destinations: { th: 'เรียงไปตามทาง', en: 'Follow the trail' }, pieces: { th: 'ชิ้นไหนมาก่อนนะ?', en: 'Which comes first?' },
   },
   'find-object': {
-    scenicIntro: true,
+    scenicIntro: true, howtoClip: 'howto-find-object-2',
     landscapeBoard: true,
     fullscreen: true,
     world: { th: 'กล้องส่องหอสมบัติ', en: 'The Discovery Gallery' },
@@ -169,7 +171,7 @@ export const gamePresentation: Record<GameSlug, GamePresentation> = {
     destinations: { th: 'เม็ดแสงบนเกาะ', en: 'Lights on the island' }, pieces: { th: 'พาหุ่นลูกกลมเดิน', en: 'Move the round robot' },
   },
   sort: {
-    scenicIntro: true,
+    scenicIntro: true, howtoClip: 'howto-sort-2',
     landscapeBoard: true,
     fullscreen: true,
     world: { th: 'ท่าเรือเครนจิ๋ว', en: 'Little Crane Quay' },

@@ -41,10 +41,10 @@ async function run(slug,width,height,prefix='') {
           assert.ok(target>=1&&target<=[3,5,10][level-1]&&target!==previous);previous=target;
           if(round===1) {
             await audit();
-            await page.locator('.mill-view .machine-hotspot').first().tap();
+            await page.locator('[data-mill="feed"]').tap();
             await ready();assert.equal(await mill.getAttribute('data-staged'),'1');
             await press('undo');assert.equal(await mill.getAttribute('data-staged'),'0');
-            await press('feed');await press('reset');await ready();
+            await press('feed');await press('undo');await ready();
             assert.equal(await mill.getAttribute('data-count'),'0');assert.equal(await mill.getAttribute('data-staged'),'0');
             await page.locator('[data-mill="feed"]').focus();await page.keyboard.press('Enter');
             await ready();await shot('play-'+level);
@@ -67,7 +67,7 @@ async function run(slug,width,height,prefix='') {
         if(level===1) {
           assert.notEqual(await camera.getAttribute('data-exhibit'),await camera.getAttribute('data-clue'));
           await page.emulateMedia({reducedMotion:'no-preference'});
-          await page.locator('.gallery-view rect.machine-hotspot').last().tap();
+          await page.locator('[data-gallery="shoot"]').tap();
           await page.locator('.gc-retry').waitFor();await camera.waitFor();
           assert.equal(await page.locator('progress').getAttribute('value'),'0');
           await page.setViewportSize({width:320,height:568});

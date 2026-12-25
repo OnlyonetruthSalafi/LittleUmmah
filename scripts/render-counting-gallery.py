@@ -1,4 +1,5 @@
-"""Original counting mill and three connected exhibit bays, registered to a 1000 × 385 playfield."""
+"""Original counting mill and three connected exhibit bays, registered to a 1000 × 500 playfield.
+Render one: blender -b -P scripts/render-counting-gallery.py -- mill"""
 import math
 import sys
 from pathlib import Path
@@ -36,7 +37,12 @@ def arch(x,y,z,r,color,thick):
 
 def mill():
     # Timber workshop with high windows, storage drawers and a long enamel workbench.
-    box(0,3.6,2.4,18,.4,8,'B5CEC1')
+    box(0,3.6,3.2,18,.4,10,'B5CEC1')
+    # Ceiling beam above the windows and a deep bench front fill the 2:1 frame.
+    box(0,3.2,6.05,18,.7,.34,wood)
+    for x in [-6.0,-1.7,2.6,6.9]: box(x-2.15,3.1,5.62,.26,.6,.62,maple)
+    box(0,.05,-1.45,17,3.9,3.1,'7E4C35')
+    for i in range(9): box(-7.6+i*1.9,-1.95,-1.25,1.72,.14,1.55,wood,.08)
     for x in [-6.0,-1.7,2.6,6.9]:
         box(x,3.30,3.4,3.85,.22,3.30,wood)
         box(x,3.15,3.4,3.59,.16,3.02,'B7DCDB')
@@ -97,12 +103,17 @@ def mill():
     box(-.55,-1.45,.4,2.65,1.00,.28,wood)
     for x in [-.98,-.57,-.16]:
         cone((x,-1.41,.62),.22,.22,.12,brass)
-    render(out/'counting-mill.png',(1200,462),(0,0,2.2),16,sky='D1E5D8',elevation=elevation)
+    render(out/'counting-mill.png',(1600,800),(0,0,2.2),16,sky='D1E5D8',elevation=elevation)
 
 
 def gallery():
     # A repeating three-bay architectural strip, with a clear, raised plinth in each bay.
-    box(0,2.3,2.7,18,.4,7,'C8AB7E')
+    box(0,2.3,3.4,18,.4,9,'C8AB7E')
+    # Cornice and plinth keep repeating every third of the strip, like the bays.
+    box(0,2.0,5.35,18,.5,.3,wood)
+    box(0,1.98,5.62,18,.36,.14,brass)
+    box(0,.1,-1.5,18,3.9,3.1,'7E4C35')
+    for i in range(18): box(-7.5+i*8/9,-1.9,-1.15,.76,.14,1.3,wood,.08)
     box(0,.2,.16,18,4,.44,wood)
     for i in range(32):
         box(-7.75+i*.50,.3,.43,.48,4.0,.15,'C5986A' if i%4 else 'B98B60',.023)
@@ -128,7 +139,7 @@ def gallery():
             cone((x+dx,.92,3.38),.19,.07,.08,brass)
     for y in [-1.39,-1.63]:
         box(0,y,.62,17,.10,.1,ink)
-    render(out/'discovery-gallery.png',(1200,462),(0,0,2.2),16,sky='E6D5AC',elevation=elevation)
+    render(out/'discovery-gallery.png',(1600,800),(0,0,2.2),16,sky='E6D5AC',elevation=elevation)
 
 
 def wheel():
@@ -189,7 +200,9 @@ def camera():
     render(out/'gallery-camera.png',(580,462),(0,0,0),580/75,elevation=0)
 
 
+picked=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for model in [mill,gallery,wheel,camera]:
+    if picked and model.__name__ not in picked: continue
 
     clear()
     model()

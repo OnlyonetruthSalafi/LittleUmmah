@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useLocale } from '@/i18n/LocaleProvider';
+import { useDict, useLocale } from '@/i18n/LocaleProvider';
 import { useSound } from '@/components/sound/SoundProvider';
-import { SpeakerIcon } from '@/components/icons/SpeakerIcon';
 import { playNarration } from '@/lib/speech';
 import type { PlayProps } from '../components/GameShell';
-import { MachineLabel, useMachineStep } from '../components/MachineControls';
+import { GameImage } from '../components/GameImage';
+import { SceneButton, useMachineStep } from '../components/MachineControls';
+import { WorkshopStage } from '../components/WorkshopStage';
 import { MillScene, type MillPhase } from '../components/MillGalleryScenes';
 import { useGameAudio } from '../audio/useGameAudio';
 import { COIN_ROUNDS, coinNumbers, coinText, nextCoinTarget } from '../data/coinBox';
@@ -20,6 +21,7 @@ function rememberTarget(level: number, previous: number) {
 export default function CoinBoxBoard({level, paused, onProgress, onComplete, onTap}: PlayProps) {
   const { enabled } = useSound();
   const locale = useLocale();
+  const { pick } = useDict();
   const { effect } = useGameAudio(paused);
   const [target,setTarget] = useState(0);
   const [round,setRound] = useState(0);
@@ -83,28 +85,20 @@ export default function CoinBoxBoard({level, paused, onProgress, onComplete, onT
     onTap(); setExcess(false);
     if (staged) setStaged(n=>n-1); else setCount(n=>n-1);
   }
-  function reset() {
-    if (!ready) return;
-    onTap(); setCount(0); setStaged(0); setExcess(false); setPhase('retry');
-  }
   const hint = excess ? {th:'เหรียญเกิน ลองเอาออกจากราง',en:'Too many. Take a coin off the rail'}
     : phase==='praise' ? coinText.praise : phase==='count' ? coinNumbers[count-1]
     : staged ? {th:'บนราง '+staged+' · ในกล่อง '+count,en:staged+' on rail · '+count+' in box'}
     : {th:'หมุนล้อป้อนเหรียญ · ในกล่อง '+count,en:'Turn to load · '+count+' in box'};
-  const goal = <MachineLabel label={{th:'เป้าหมาย '+(target||'…')+' เหรียญ',en:'Goal · '+(target||'…')+' coins'}}/>;
-  return <div className="toy-machine mill-game" data-round={round+1} data-phase={phase} data-count={count} data-target={target} data-staged={staged}>
-    <div className="machine-status mill-status">
-      {enabled && locale === 'th' ? <button type="button" data-mill="listen" aria-disabled={!ready} onClick={()=>{if(ready) setPhase('prompt');}}>
-        <SpeakerIcon/><span>{goal}</span>
-      </button> : <strong className="mill-goal">{goal}</strong>}
-      <span role="status"><MachineLabel label={hint}/></span>
-    </div>
-    <MillScene {...{target,count,staged,turns,phase}} load={ready && staged<3?feed:undefined} open={ready && staged>0?release:undefined}/>
-    <div className="machine-console mill-controls">
-      <button type="button" data-mill="feed" aria-disabled={!ready || staged===3} onClick={feed}><MachineLabel label={{th:'หมุนเติม',en:'Load one'}}/></button>
-      <button type="button" data-mill="open" className="machine-actuate" aria-disabled={!ready || !staged} onClick={release}><MachineLabel label={{th:'เปิดราง',en:'Release'}}/></button>
-      <button type="button" data-mill="undo" aria-disabled={!ready || !(count || staged)} onClick={undo}><MachineLabel label={{th:'เอาออก 1',en:'Take one out'}}/></button>
-      <button type="button" data-mill="reset" aria-disabled={!ready} onClick={reset}><MachineLabel label={coinText.reset}/></button>
-    </div>
+  const live = phase==='ready';
+  const step = !staged ? 'feed' : count+staged<target && staged<3 ? 'feed' : 'open';
+  return <div className="mill-game toy-scene" data-round={round+1} data-phase={phase} data-count={count} data-target={target} data-staged={staged}>
+    <WorkshopStage slug="coin-box" art="/games/toy-machines/counting-mill.webp" message={hint}
+      caption={<b className="mill-goal" aria-label={pick({th:'เป้าหมาย '+target+' เหรียญ',en:'Goal: '+target+' coins'})}><GameImage src="/games/coin-box/coin.webp" width={40} height={40} alt="" unoptimized/>{target||'…'}</b>}>
+      <MillScene {...{target,count,staged,turns,phase}}/>
+      <SceneButton data-mill="feed" x={150} y={235} w={210} h={250} ready={ready && staged<3} cue={live && step==='feed'} onPress={feed} tag={{th:'หมุนเติมเหรียญ',en:'Load a coin'}}/>
+      <SceneButton data-mill="open" x={545} y={205} w={150} h={170} ready={ready && staged>0} cue={live && step==='open'} onPress={release} tag={{th:'เปิดราง',en:'Release'}}/>
+      <SceneButton data-mill="undo" x={757} y={330} w={236} h={150} ready={ready && staged+count>0} onPress={undo} tag={{th:'เอาออก 1',en:'Take one out'}}/>
+      {enabled && locale==='th' && <SceneButton data-mill="listen" x={841} y={165} w={176} h={90} ready={ready} onPress={()=>setPhase('prompt')} aria-label={pick({th:'ฟังเป้าหมายอีกครั้ง',en:'Hear the goal again'})}/>}
+    </WorkshopStage>
   </div>;
 }

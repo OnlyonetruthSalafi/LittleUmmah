@@ -20,18 +20,18 @@ export function ScenicGameIntro({ slug, level, onLevel, onStart, onListen, sound
   const scene = slug === 'track-builder' ? '/games/track-builder/' + railway.routes[level - 1].scene + '.webp'
     : slug === 'canal-lock' || slug === 'sandcastle' ? '/games/' + slug + '/level-' + level + '.webp' : undefined;
   return <section className="harbor-intro" aria-labelledby="gc-adventure-title">
-    <div className="harbor-preview">{slug === 'coin-box' || slug === 'find-object' ? <WorkshopPreview slug={slug} level={level}/> : slug === 'sort' || slug === 'arabic-match' ? <MachinePostcard slug={slug} level={level}/> : slug === 'marble-run' ? <MarblePractice paused={paused}/> :
-      scene ? <GameImage className="harbor-postcard" src={scene} width={1120} height={560} alt="" loading="eager" sizes="(max-height: 550px) 35vw, 46vw" /> :
+    <div className="harbor-preview" data-art={slug === 'color-match' ? 'island' : slug === 'marble-run' ? 'practice' : 'scene'}>{slug === 'coin-box' || slug === 'find-object' ? <WorkshopPreview slug={slug} level={level} cover/> : slug === 'sort' || slug === 'arabic-match' ? <MachinePostcard slug={slug} level={level} cover/> : slug === 'marble-run' ? <MarblePractice paused={paused}/> :
+      scene ? <GameImage className="harbor-postcard" src={scene} width={1120} height={560} alt="" loading="eager" sizes="58vw" /> :
       <Thumbnail slug={slug} large sizes="(max-height: 520px) 28vw, 42vw"/>}</div>
     <div className="harbor-brief">
       <div className="harbor-copy"><h2 id="gc-adventure-title">{pick(world)}{sub && <small lang="en">{world.en}</small>}</h2>
-      <p>{pick(description)}{sub && <small lang="en">{description.en}</small>}</p></div>
+      <p className="sr-only">{pick(description)}{sub && <span lang="en"> {description.en}</span>}</p></div>
       {journey ? <p className="mill-itinerary">{pick(levels[level-1])}{sub && <small lang="en">{levels[level-1].en}</small>}</p> : <fieldset className="harbor-levels">
         <legend className="sr-only">{t.games.intro.choose}</legend>
         {levels.map((label, i) => <button type="button" key={i} aria-pressed={level === i + 1}
           className="harbor-level" onClick={() => onLevel(i + 1)}>
           <span className="harbor-level-index" aria-hidden="true">{level === i + 1 ? '✓' : i + 1}</span>
-          {pick(label)}{sub && <small lang="en">{label.en}</small>}
+          <span>{pick(label)}{sub && <small lang="en">{label.en}</small>}</span>
         </button>)}
       </fieldset>}
       <div className="harbor-actions">

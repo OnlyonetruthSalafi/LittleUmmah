@@ -409,7 +409,7 @@ export const th = {
       soonBody: "นูรีกำลังเตรียมเกมนี้อยู่นะ อีกไม่นานมาเล่นกัน",
       soonClose: "ตกลง",
       metadataTitle: "เกาะแห่งการเล่น — Mini Game Center",
-      metadataDescription: "เกมเรียนรู้สำหรับเด็ก 9 เกม จับคู่สี รูปทรง ความจำ จิ๊กซอว์ และอักษรอาหรับ"
+      metadataDescription: "เกมเรียนรู้สำหรับเด็ก 17 เกม จับคู่สี รูปทรง ความจำ จิ๊กซอว์ และอักษรอาหรับ"
     },
     intro: {
       listen: "ฟังวิธีเล่น / Listen",
@@ -449,6 +449,7 @@ export const th = {
       collected: "สะสมเกมนี้ {stars} ดาว ",
       collectedSecondary: "• {stars} stars collected"
     },
+    menu: { open: "พักเกม / Pause", title: "พักเกม", resume: "เล่นต่อ" },
     hubProgress: {
       stars: "ดาว",
       collected: "สะสม {stars} ดาว"

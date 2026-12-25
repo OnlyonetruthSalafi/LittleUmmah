@@ -6,35 +6,6 @@
     white-space: normal; font-size: 12px; line-height: 1.35; pointer-events: none;
   }
   .gc-matching-workspace[data-select-first] .gc-tray { outline: 4px solid var(--color-brand-blue); }
-  .gc-focus.gc-landscape[data-game='memory'] .mem-scene {
-    display: grid; grid-template-rows: auto minmax(0,1fr); width: 100%; height: 100%; margin: 0;
-  }
-  .gc-focus.gc-landscape[data-game='memory'] .isl-board {
-    align-self: center; max-width: none; width: 100%; height: 100%; max-height: 760px;
-  }
-  .mem-scene .isl-surface {
-    inset: 8% 3% 10%; padding: 8px; border-radius: 24px; background: #fff7d5;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-scene {
-    position: static; display: grid; align-items: center; justify-content: center;
-    grid-template-columns: minmax(0, 1.4fr) minmax(212px, 1fr);
-    gap: clamp(6px, 2vw, 30px); width: min(100%, 1260px); min-width: 0;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-island {
-    width: min(100%, calc(100dvh - 32px), 720px); max-width: none; margin: auto;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-stock {
-    max-width: 480px; justify-self: start; display: grid; gap: 10px;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-tools {
-    position: static; justify-content: center;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-tools button {
-    flex: 0 1 150px; min-width: 64px; min-height: 64px; padding: 3px 6px;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-tray-cell {
-    height: clamp(64px, 15dvh, 128px);
-  }
   .gc-focus.gc-landscape[data-game='puzzle'] .gc-feedback:has(.gc-retry) {
     left: var(--gc-rail); bottom: 0; width: auto;
   }
@@ -52,24 +23,6 @@
   }
 
 }
-@media (orientation: landscape) and (min-width: 1024px) and (min-height: 600px) {
-  .gc-focus.gc-landscape[data-game='puzzle'][data-status='playing'] .gc-game-header h1 {
-    top: 0; left: 50%; translate: -50% 0; width: auto; height: auto; margin: 0;
-    padding: 4px 18px; clip-path: none; overflow: visible; font-size: 22px; line-height: 1.15;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'][data-status='playing'] .gc-progress-row {
-    right: 50%; translate: 50% 0; width: 240px; padding: 5px 12px;
-    flex-direction: row; gap: 10px; color: var(--color-ink); background: #fff;
-  }
-  .gc-focus.gc-landscape[data-game='puzzle'][data-status='playing'] .gc-progress-row progress {
-    display: block; height: 12px;
-  }
-}
-@media (orientation: landscape) and (max-width: 690px) and (max-height: 440px) {
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-island {
-    width: min(138%, 84dvh); margin-left: -19%;
-  }
-}
 @media (orientation: landscape) and (max-height: 375px) {
   .gc-focus:is([data-game='coin-box'],[data-game='balance-scale'])[data-status='playing'] .gc-play-container {
     grid-template-rows: 64px 30px 64px 32px minmax(64px,1fr); gap: 4px 8px;
@@ -81,37 +34,11 @@
     order: 0; width: auto; font-size: 16px; margin: 0;
   }
   .gc-focus[data-game='coin-box'] .cb-play { width: min(100%,calc(100dvh - 104px)); }
-  .gc-focus[data-game='balance-scale'] .bs-controls { align-items: start; }
-}
-@media (orientation: landscape) and (max-height: 550px) {
-  .gc-focus[data-game='bead-lacing'][data-status='idle'] .gc-voice-intro { flex-direction: row; }
-  .gc-focus[data-game='bead-lacing'][data-status='idle'] .gc-voice-scene { width: min(45%, 48dvh); }
-}
-
-@media (orientation: landscape) and (max-height: 550px), (orientation: landscape) and (min-height: 551px) and (max-width: 1099px) {
-  .gc-focus[data-game='balance-scale'][data-status='playing'] .gc-play-container {
-    height: calc(var(--gc-height, 100dvh) - 16px); grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
-    grid-template-rows: 64px 26px 64px 32px minmax(16px,1fr) 64px; gap: 2px 8px;
-  }
-  .gc-focus[data-game='balance-scale'] .bs-stage { grid-row: 2 / 6; height: 100%; }
-  .gc-focus[data-game='balance-scale'] .bs-diorama { height: calc(100% - 68px); }
-  .gc-focus[data-game='balance-scale'] .bs-pan { height: 68%; }
-  .gc-focus[data-game='balance-scale'] .bs-labels {
-    bottom: 0; left: calc((-100% - 8px) / 1.15); width: calc(100% / 1.15);
-  }
-  .gc-focus[data-game='balance-scale'] .bs-controls {
-    grid-column: 1 / -1; grid-row: 6; padding-right: 100px; flex-wrap: nowrap;
-  }
-  .gc-focus[data-game='balance-scale'] .bs-round-actions { position: static; }
-  .gc-focus[data-game='balance-scale'] .bs-answers { width: auto; padding: 0; }
-  .gc-focus[data-game='balance-scale'] .gc-bottom-controls { grid-column: 2; grid-row: 6; }
-  .gc-focus[data-game='balance-scale'] .gc-bottom-controls button { width: 90px; padding: 2px; }
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .gc-focus[data-game='light-maze'][data-status='idle'] .lmt-skip { margin-block: 0; }
 }
 @media (orientation: landscape) and (max-height: 550px) {
-  .gc-focus.gc-landscape[data-game='puzzle'] .pz-stock { gap: 4px; }
   .gc-focus.gc-landscape[data-game='puzzle'] .pz-bench { padding: 7px 7px 13px; }
   .gc-focus.gc-landscape[data-game='puzzle'] .pz-bench::before { border-image-width: 9px 13px 15px; }
   .gc-focus.gc-landscape[data-game='puzzle'] .pz-tray { gap: 2px; }
@@ -161,7 +88,6 @@
   background: var(--color-sky-pale);
 }
 .gc-viewport > main { min-height: calc(100svh - var(--gc-safe-top) - var(--gc-safe-bottom)); }
-.gc-viewport .gc-focus[data-game='bead-lacing'] { height: var(--gc-height); }
 .gc-viewport[data-expanded] {
   position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100dvh;
   overflow: auto; overscroll-behavior: contain;
@@ -196,10 +122,10 @@ html:has(.gc-viewport[data-expanded]) { overflow: hidden; }
   .gc-landscape .gc-select-first {
     bottom: 0; left: var(--gc-rail); width: auto; max-width: calc(100% - 2 * var(--gc-rail)); pointer-events: none;
   }
-  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro)) .gc-fullscreen {
+  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro, .gc-voice-intro)) .gc-fullscreen {
     top: 0; left: auto; right: var(--gc-rail);
   }
-  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro)) .gc-play-container > .ls-badge {
+  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro, .gc-voice-intro)) .gc-play-container > .ls-badge {
     right: calc(2 * var(--gc-rail));
   }
   .gc-focus:not(.gc-landscape) .gc-game-header .gc-sound { margin-left: auto; }
@@ -208,63 +134,14 @@ html:has(.gc-viewport[data-expanded]) { overflow: hidden; }
 @media (orientation: landscape) and (max-height: 540px) {
   .pz-studio .pz-preview-stage { height: min(40dvh, max(54px, calc(var(--gc-height) - 260px))); }
 }
-@media (orientation: landscape) and (max-height: 380px) {
-  .gc-focus .harbor-intro { grid-template-columns: minmax(96px, .4fr) minmax(0, 1fr); }
-  .gc-focus .harbor-brief { gap: 3px; }
-  .gc-focus .harbor-brief p { font-size: 15px; }
-}
-@media (orientation: landscape) and (max-height: 550px) and (max-width: 800px) {
-  .gc-focus[data-game='block-builders'][data-status='playing'] .gc-game-header h1 {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .bb-guide { display: none; }
-  .bb-tray { padding-block: 2px; }
-  .bb-piece .bb-block { height: 36px; }
-  .bb-piece-label { margin: 0; }
-  .bb-goal .bb-actions .gc-button { padding: 2px; }
-}
 
-@media (orientation: landscape) and (max-height: 550px) {
-  .gc-focus:is([data-game='coin-box'], [data-game='balance-scale']) .gc-voice-scene {
-    width: min(100%, 250px, calc(var(--gc-height) - 182px));
-  }
-  .gc-focus:is([data-game='coin-box'], [data-game='balance-scale']) .gc-voice-actions {
-    flex-wrap: wrap; gap: 6px; margin: 0;
-  }
-  .gc-focus:is([data-game='coin-box'], [data-game='balance-scale']) .gc-start-3d {
-    min-width: 120px; min-height: 64px; padding: 4px 12px;
-  }
-}
-@media (orientation: landscape) {
-  .gc-focus[data-game='bead-lacing'] .gc-voice-actions { position: relative; z-index: 1; }
-  .gc-focus[data-game='balance-scale'] .bs-answers .gc-button { padding: 2px; line-height: 1.1; gap: 0; }
-}
 @media (orientation: landscape) and (max-height: 350px) {
-  .gc-focus .harbor-intro {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr) auto;
-    align-content: stretch; gap: 4px;
-  }
-  .harbor-intro .harbor-brief { display: contents; }
-  .harbor-intro .harbor-preview { grid-area: 1 / 1 / 2 / 4; width: min(100%, 38dvh); }
-  .harbor-intro .harbor-copy {
-    grid-area: 1 / 4 / 2 / -1; display: grid; align-content: safe center; gap: 3px;
-    height: 100%; overflow-y: auto;
-  }
-  .harbor-brief .harbor-levels { grid-area: 2 / 1 / 3 / 8; justify-content: center; gap: 3px; }
-  .harbor-brief .harbor-actions { grid-area: 2 / 8 / 3 / -1; justify-content: center; gap: 4px; }
-  .harbor-brief .harbor-start { padding-inline: 9px; }
-  .harbor-intro .harbor-level { font-size: 14px; line-height: 1.2; }
-  .harbor-intro .harbor-level small { font-size: 11px; }
   .marble-practice { max-width: min(100%, calc((var(--gc-height) - 215px) * 1.25)); }
   .gc-focus.gc-landscape[data-status='idle'] .gc-adventure-menu .gc-level-path { margin-block: 3px; }
-  .gc-focus[data-game='block-builders'] .bb-brief h2 { font-size: 14px; }
-  .gc-focus[data-game='block-builders'] .bb-piece .bb-block { height: 30px; }
-  .gc-focus[data-game='block-builders'] .bb-workspace { --bb-stage-width: min(100%, 74dvh); }
 }
 
 @media (orientation: landscape) and (max-height: 550px) {
-  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro)) .gc-play-container > .ls-badge {
+  .gc-focus.gc-landscape[data-status='idle']:is([data-game='puzzle'], :has(.harbor-intro, .gc-voice-intro)) .gc-play-container > .ls-badge {
     display: grid; grid-template-columns: auto auto auto; justify-content: center;
     align-items: center; gap: 1px 5px; padding: 3px; line-height: 1.15;
   }
@@ -290,21 +167,10 @@ html:has(.gc-viewport[data-expanded]) { overflow: hidden; }
 .gc-adventure-intro .gc-level-stone[aria-pressed='true'] {
   border-color: #27696c; background: #e1f5eb; box-shadow: inset 0 2px white, 0 4px #27696c;
 }
-.harbor-postcard {
-  display: block; width: 100%; height: auto; aspect-ratio: 2;
-  border: 4px solid #fffbeb; border-radius: 16px; box-shadow: 0 4px #bca781, 0 12px 20px #234e4b27;
-}
-.harbor-level-index { display: inline-block; margin-inline-end: .35em; font-variant-numeric: tabular-nums; }
 @media (orientation: landscape) and (max-height: 550px) {
   .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-level-stone strong { font-size: 14px; }
   .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-level-stone small { font-size: 11px; }
   .gc-focus.gc-landscape[data-game][data-status='idle'] .gc-level-stone { gap: 2px; }
-}
-@media (orientation: landscape) and (max-height: 350px) {
-  .gc-focus .harbor-intro { height: calc(100% - 70px); align-items: center; }
-  .gc-focus .harbor-intro .harbor-copy { min-height: 0; }
-  .gc-focus .harbor-intro .harbor-levels { min-width: 0; }
-  .gc-focus .harbor-intro .harbor-level { flex: 1; padding-inline: 3px; }
 }
 @media (orientation: landscape) and (min-height: 521px) {
   .gc-focus[data-game='light-maze'][data-status='idle'] .lmt-scene {
@@ -321,14 +187,6 @@ html:has(.gc-viewport[data-expanded]) { overflow: hidden; }
 }
 .gc-voice-actions .gc-level-path { grid-column: 1 / -1; margin: 0; }
 .gc-voice-actions .gc-level-stone { justify-content: center; line-height: 1.15; }
-@media (orientation: landscape) {
-  .gc-focus.gc-landscape[data-game='sequence'][data-status='idle'] .gc-voice-intro {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(222px, 1.3fr);
-    align-content: center; padding-top: 45px;
-  }
-  .gc-focus.gc-landscape[data-game='sequence'][data-status='idle'] .gc-voice-scene { width: min(100%, 66dvh); }
-  .gc-focus.gc-landscape[data-game='sequence'] .gc-voice-actions { gap: 8px; }
-}
 @media (orientation: landscape) and (max-height: 650px) {
   .gc-focus.gc-landscape[data-game][data-status='idle']:has(.gc-adventure-intro) .gc-adventure-intro {
     position: absolute; inset: 68px 0 0; height: auto; padding: 0; display: grid;
@@ -347,4 +205,10 @@ html:has(.gc-viewport[data-expanded]) { overflow: hidden; }
     top: 0; left: auto; right: var(--gc-rail);
   }
   .gc-focus.gc-landscape[data-game][data-status='idle']:has(.gc-adventure-intro) .ls-badge { right: calc(2 * var(--gc-rail)); }
+}
+/* จอเตี้ยมาก (iPhone SE รุ่นแรก): ป้ายด่านสามบรรทัดต้องไม่ดันปุ่มเริ่มเล่นหลุดจอ */
+@media (orientation: landscape) and (max-height: 350px) {
+  .gc-focus.gc-landscape[data-game='sequence'][data-status='idle'] .gc-level-stone { padding: 2px; gap: 0; }
+  .gc-focus.gc-landscape[data-game='sequence'][data-status='idle'] .gc-level-stone :is(strong, small) { line-height: 1.15; }
+  .gc-focus.gc-landscape[data-game='sequence'][data-status='idle'] .gc-adventure-menu { padding: 2px 8px; }
 }

@@ -242,7 +242,7 @@ function LacingRound({ level, roundIndex, paused, onProgress, onFeedback, onComp
         <GameImage src={LACING_ART.src} width={LACING_ART.width} height={LACING_ART.height} alt="" unoptimized draggable={false} />
       </div>
     </div></div>
-    <div className="bl-guide"><GameImage src="/Character/point.webp" alt="" width={80} height={90} /><p role="status" aria-live="polite">{label(notice)}</p>
-      <button className="bl-hint" disabled={paused || done || busy} onClick={showHint}>{label(T.hint)}</button></div>
+    <div className="gc-caption" role="status" aria-live="polite"><strong>{pick(notice)}</strong>{sub && <small lang="en">{pickSub(notice)}</small>}</div>
+    <div className="gc-board-tools"><button className="gc-button bl-hint" disabled={paused || done || busy} onClick={showHint}>{label(T.hint)}</button></div>
   </div>;
 }

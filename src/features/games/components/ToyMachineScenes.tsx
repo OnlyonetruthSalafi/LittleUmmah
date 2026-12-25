@@ -7,7 +7,7 @@ export function bayPosition(index: number, count: number) {
 }
 
 function Theatre({ room, cover, children }: { room: 'quay' | 'quay-two' | 'press'; cover?: boolean; children: ReactNode }) {
-  return <svg className="machine-theatre" viewBox={cover ? (room === 'press' ? '90 0 660 385' : '235 0 660 385') : '0 0 1000 385'} preserveAspectRatio={cover ? 'xMidYMid slice' : 'xMidYMid meet'} aria-hidden="true" focusable="false">
+  return <svg className="machine-theatre" viewBox={cover ? (room === 'press' ? '90 0 660 385' : '235 0 660 385') : '0 0 1000 500'} preserveAspectRatio={cover ? 'xMidYMid slice' : 'xMidYMid meet'} aria-hidden="true" focusable="false">
     <image href={'/games/toy-machines/' + room + '.webp'} width="1000" height="500" />
     {children}
   </svg>;
@@ -18,8 +18,8 @@ function Cargo({ item, x, y, size }: { item: Item; x: number; y: number; size: n
   return <image href={item.visual.value} x={x - side / 2} y={y - side} width={side} height={side} />;
 }
 
-export function CraneScene({ item, targets, cargo, destination, lowered, released, level, cover, onBay, onLower }: {
-  item: Item; targets: Target[]; cargo: Item[]; destination: number | null; lowered: boolean; released: boolean; level: number; cover?: boolean; onBay?: (i: number) => void; onLower?: () => void;
+export function CraneScene({ item, targets, cargo, destination, lowered, released, level, cover }: {
+  item: Item; targets: Target[]; cargo: Item[]; destination: number | null; lowered: boolean; released: boolean; level: number; cover?: boolean;
 }) {
   const x = destination === null ? 133 : bayPosition(destination, targets.length);
   const loadedHeight = 84 * (item.visual.size ?? 1);
@@ -37,7 +37,6 @@ export function CraneScene({ item, targets, cargo, destination, lowered, release
         <rect x={center - 50} y="287" width="100" height={signHeight} rx="8" fill="#fff1c8" stroke="#9e733f" strokeWidth="3"/>
         <image href={bay.visual!.value} x={center - sampleSize/2} y={signCenter - sampleSize/2} width={sampleSize} height={sampleSize} />
         {level === 1 && <text x={center + 31} y="316" textAnchor="middle" fill="#213f50" fontSize="16">{['●','◆','▬'][i]}</text>}
-        {onBay && <rect className="machine-hotspot" x={center-104} y="243" width="208" height="100" onClick={() => onBay(i)}/>}
         {destination === i && <path d={`M ${center-12} ${297+signHeight} l12 -8 12 8 -12 6z`} fill="#f9cc55" stroke="#795a2c" strokeWidth="2"/>}
       </g>;
     })}
@@ -56,13 +55,12 @@ export function CraneScene({ item, targets, cargo, destination, lowered, release
           {level === 1 && <g><circle cx="24" cy={loadedHeight+8} r="10" fill="#fff2ce"/><text x="24" y={loadedHeight+13} textAnchor="middle" fontSize="13" fill="#203c42">{{blue:'●',gold:'◆',white:'▬'}[item.target]}</text></g>}
         </>}
       </g>
-      {onLower && <rect className="machine-hotspot" x="-48" y="31" width="96" height="182" onClick={onLower}/>}
     </g>
   </Theatre>;
 }
 
-export function PressScene({ letters, turns, specimen, down, impression, sheet, cover, onTurn, onPull }: {
-  letters: string[]; turns: number; specimen: string; down: boolean; impression: string | null; sheet: string[]; cover?: boolean; onTurn?: () => void; onPull?: () => void;
+export function PressScene({ letters, turns, specimen, down, impression, sheet, cover }: {
+  letters: string[]; turns: number; specimen: string; down: boolean; impression: string | null; sheet: string[]; cover?: boolean;
 }) {
   const angle = 360 / letters.length;
   return <Theatre room="press" cover={cover}>
@@ -86,14 +84,14 @@ export function PressScene({ letters, turns, specimen, down, impression, sheet, 
           </g>)}
           <circle r="12" fill="#ebbd62" stroke="#334f57" strokeWidth="3"/><circle r="4" fill="#785c37"/>
         </g>
+        <rect x="-38" y="1" width="76" height="77" rx="14" fill="none" stroke="#6b4410" strokeWidth="8"/>
+        <rect x="-38" y="1" width="76" height="77" rx="14" fill="none" stroke="#ffd45f" strokeWidth="4.5"/>
       </g>
       <g className="press-handle" style={{ transform: `rotate(${down ? 63 : 0}deg)` }}>
         <image href="/games/toy-machines/lever.webp" x="87" y="-81" width="91" height="112"/>
       </g>
     </g>
     <g className="press-paper"><path d="M451 256l113 0 15 23-146 0z" fill="#fff8dc" stroke="#bfaa83" strokeWidth="2"/>{impression && <text className="machine-glyph" textAnchor="middle" x="508" y="276" fontSize="35" lang="ar" fill="#225677">{impression}</text>}</g>
-    {onTurn && <rect className="machine-hotspot" x="424" y="79" width="164" height="150" onClick={onTurn}/>}
-    {onPull && <rect className="machine-hotspot" x="591" y="58" width="142" height="163" onClick={onPull}/>}
     {sheet.map((letter,i) => <g key={letter} className="press-proof" transform={`translate(${878-i%2*53} ${i<2 ? 295 : 313})`}>
       <text className="machine-glyph" textAnchor="middle" fontSize="27" lang="ar" fill="#225677">{letter}</text>
     </g>)}

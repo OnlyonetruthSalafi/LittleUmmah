@@ -1,5 +1,4 @@
 .gallery-view { background:#b59b7c; }
-.gallery-game .gallery-clue { min-height:58px; }
 .gallery-sample { display:grid; place-items:center; flex:none; width:49px; height:49px; background:#fff0c9; border-radius:9px; }
 .gallery-sample .gc-object { width:90%; height:90%; }
 .gallery-sample .gc-object img { width:100%; height:100%; object-fit:contain; }
@@ -7,14 +6,8 @@
 .gallery-track { transition:transform .54s cubic-bezier(.4,.05,.18,1); }
 .gallery-shutter { animation:camera-blink .3s ease-in-out both; }
 @keyframes camera-blink { from,to {opacity:0;} 40% {opacity:.94;} }
-.gallery-controls button { flex:1; }
-.gallery-controls b { font:750 32px/1 sans-serif; }
-.gallery-controls button[aria-disabled='true'] { color:#4c5e58; background:#ced6c7; }
 @media (orientation:landscape) and (max-height:550px) {
-  .gallery-game .gallery-clue { min-height:43px; }
   .gallery-sample { width:37px; height:37px; }
-  .gallery-controls button { flex-direction:column; }
-  .gallery-controls b { font-size:24px; }
 }
 .gallery-print { animation:gallery-develop .65s cubic-bezier(.24,.68,.33,1) both; }
 @keyframes gallery-develop {

@@ -11,7 +11,7 @@ import type { PlayProps } from '../components/GameShell';
 import { useGameAudio } from '../audio/useGameAudio';
 import { BALANCE_ROUNDS, MAX_BLOCKS, balanceObjects, balanceText as text } from '../data/balanceScale';
 import { SCALE_ART } from '../data/balanceScaleArt';
-import { acceptsBalance, balanceAngle, compareWeights, nextBalanceQuestion, totalWeight, weightsForLevel, type Comparison, type Weight } from '../engine/balanceScale';
+import { acceptsBalance, atRest, balanceAngle, compareWeights, nextBalanceQuestion, swingStep, totalWeight, weightsForLevel, type Comparison, type Swing, type Weight } from '../engine/balanceScale';
 import type { Text } from '@/i18n/config';
 
 function Art({ name, className = '' }: { name: string; className?: string }) {
@@ -19,7 +19,33 @@ function Art({ name, className = '' }: { name: string; className?: string }) {
   return failed ? null : <Image className={className} src={`/games/balance-scale/${name}.webp`} alt="" width={600} height={600} unoptimized draggable={false} onError={() => setFailed(true)} />;
 }
 function Block({ weight }: { weight: number }) {
-  return <span className="bs-block-art" aria-hidden="true"><Art name="scene-block" /><span className="bs-dots">{Array.from({ length: weight }, (_, i) => <i key={i} />)}</span></span>;
+  return <span className="bs-block-art" data-weight={weight} aria-hidden="true"><Art name="scene-block" /><span className="bs-dots">{Array.from({ length: weight }, (_, i) => <i key={i} />)}</span></span>;
+}
+
+/** หมุนคานด้วยสปริงหน่วง เขียนค่าลง CSS ตรงๆ ไม่ render ใหม่ทุกเฟรม แล้วแจ้งครั้งเดียวเมื่อคานนิ่ง */
+function useSwing(stage: React.RefObject<HTMLDivElement | null>, target: number, paused: boolean) {
+  const swing = useRef<Swing>({ angle: 0, speed: 0 });
+  const [restingAt, setRestingAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (paused) return;
+    const show = () => stage.current?.style.setProperty('--bs-angle', `${swing.current.angle}deg`);
+    let frame = 0, last = 0;
+    const tick = (now: number) => {
+      let left = last ? Math.min(now - last, 60) / 1000 : 0;
+      last = now;
+      for (; left > 0; left -= .008) swing.current = swingStep(swing.current, target, Math.min(left, .008));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || atRest(swing.current, target)) {
+        swing.current = { angle: target, speed: 0 };
+        show(); setRestingAt(target);
+        return;
+      }
+      show();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [stage, target, paused]);
+  return restingAt === target;
 }
 
 export default function BalanceScaleBoard({ level, paused, onProgress, onComplete, onTap }: PlayProps) {
@@ -29,21 +55,25 @@ export default function BalanceScaleBoard({ level, paused, onProgress, onComplet
   const { effect } = useGameAudio(paused);
   const [round, setRound] = useState(0);
   const [question, setQuestion] = useState(() => nextBalanceQuestion(level, 0, '', 0));
-  const [blocks, setBlocks] = useState<Weight[]>([]);
-  const [selected, setSelected] = useState<Weight | null>(null);
+  const [blocks, setBlocks] = useState<{ key: number; weight: Weight }[]>([]);
   const [phase, setPhase] = useState<'ready' | 'success'>('ready');
-  const [notice, setNotice] = useState<'drag' | 'selected' | 'retry' | 'full'>('drag');
+  // โหมดเปรียบเทียบ: ตาชั่งล็อกไว้จนกว่าเด็กจะทาย แล้วจึงปล่อยให้เอียงเฉลย
+  const [guess, setGuess] = useState<Comparison | null>(null);
+  const [notice, setNotice] = useState<'start' | 'full' | null>('start');
   const [voice, setVoice] = useState({ key: '', sequence: 0 });
-  const blocksRef = useRef<Weight[]>([]);
-  const busy = useRef(false);
+  const nextKey = useRef(0);
   const initialized = useRef(false);
   const scene = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const focusControl = useCallback(() => requestAnimationFrame(() => scene.current?.querySelector<HTMLButtonElement>('[data-item-id], [data-answer]')?.focus({ preventScroll: true })), []);
-  const say = (key: string) => setVoice(v => ({ key, sequence: v.sequence + 1 }));
+  const say = useCallback((key: string) => setVoice(v => ({ key, sequence: v.sequence + 1 })), []);
   const label = (value: Text, n = 0) => fmt(pick(value), { n });
   const secondary = (value: Text, n = 0) => sub && <small lang="en">{fmt(pickSub(value)!, { n })}</small>;
-  const right = question.mode === 'compare' ? question.right : totalWeight(blocks);
+  const compare = question.mode === 'compare';
+  const right = compare ? question.right : totalWeight(blocks.map(b => b.weight));
   const comparison = compareWeights(question.left, right);
+  const locked = compare && guess === null;
+  const settled = useSwing(stage, locked ? 0 : balanceAngle(question.left, right), paused);
   const disabled = paused || phase === 'success';
 
   useEffect(() => {
@@ -63,80 +93,86 @@ export default function BalanceScaleBoard({ level, paused, onProgress, onComplet
   useEffect(() => {
     if (paused) return;
     focusControl();
-    const timer = window.setTimeout(() => {
-      setVoice(v => ({ key: question.mode === 'compare' ? 'balance-compare' : 'game-balance-scale', sequence: v.sequence + 1 }));
-    }, round === 0 ? 1900 : 100);
+    const timer = window.setTimeout(() => say(compare ? 'balance-compare' : 'game-balance-scale'), round === 0 ? 1900 : 100);
     return () => clearTimeout(timer);
-  }, [paused, question.id, question.mode, round, focusControl]);
+  }, [paused, question.id, compare, round, focusControl, say]);
 
-  const changeQuestion = useCallback((nextRound: number) => {
-    const next = nextBalanceQuestion(level, nextRound, question.id);
-    try { sessionStorage.setItem('balance-scale:last', next.id); } catch {}
-    blocksRef.current = []; busy.current = false;
-    setBlocks([]); setSelected(null); setNotice('drag'); setPhase('ready');
-    setRound(nextRound); setQuestion(next); focusControl();
-  }, [level, question.id, focusControl]);
+  // ตาชั่งเป็นคนตัดสิน: คานนิ่งเมื่อไร ค่อยบอกผล
+  useEffect(() => {
+    if (!settled || paused || phase === 'success' || locked || (!compare && !blocks.length)) return;
+    const correct = acceptsBalance(question, blocks.map(b => b.weight), guess ?? undefined);
+    const timer = window.setTimeout(() => {
+      if (correct) { setPhase('success'); effect('correct'); say(compare ? 'balance-correct' : 'balance-equal'); }
+      else if (compare) { effect('incorrect'); say('balance-retry'); }
+      else say(`balance-${compareWeights(question.left, totalWeight(blocks.map(b => b.weight)))}`);
+    }, correct ? 260 : 60);
+    return () => clearTimeout(timer);
+  }, [settled, paused, phase, locked, compare, question, blocks, guess, effect, say]);
   useEffect(() => {
     if (phase !== 'success' || paused) return;
     const timer = window.setTimeout(() => {
-      if (round + 1 === BALANCE_ROUNDS) { onProgress(BALANCE_ROUNDS, BALANCE_ROUNDS); onComplete(); }
-      else changeQuestion(round + 1);
-    }, enabled ? 3000 : 1300);
+      if (round + 1 === BALANCE_ROUNDS) { onProgress(BALANCE_ROUNDS, BALANCE_ROUNDS); onComplete(); return; }
+      const next = nextBalanceQuestion(level, round + 1, question.id);
+      try { sessionStorage.setItem('balance-scale:last', next.id); } catch {}
+      setBlocks([]); setGuess(null); setNotice('start'); setPhase('ready');
+      setRound(round + 1); setQuestion(next); focusControl();
+    }, enabled ? 3000 : 1500);
     return () => clearTimeout(timer);
-  }, [phase, paused, round, enabled, onProgress, onComplete, changeQuestion]);
+  }, [phase, paused, round, enabled, level, question.id, onProgress, onComplete, focusControl]);
 
-  const place = (id: string, destination: string) => {
+  const place = (id: string, destination = 'balance-right') => {
     const weight = Number(id) as Weight;
-    if (disabled || busy.current || destination !== 'balance-right' || question.mode !== 'balance' || !weightsForLevel(level).includes(weight)) return;
-    if (blocksRef.current.length >= MAX_BLOCKS) { setNotice('full'); say('balance-retry'); return; }
-    const next = [...blocksRef.current, weight]; blocksRef.current = next;
-    setBlocks(next); setSelected(null); setNotice('drag'); onTap();
-    const status = compareWeights(question.left, totalWeight(next));
-    // Equal praise is spoken after checking, so it never sounds like an automatic submission.
-    if (status !== 'equal') say(`balance-${status}`);
+    if (disabled || destination !== 'balance-right' || compare || !weightsForLevel(level).includes(weight)) return;
+    if (blocks.length >= MAX_BLOCKS) { setNotice('full'); say('balance-retry'); return; }
+    setBlocks([...blocks, { key: nextKey.current++, weight }]); setNotice(null); onTap();
   };
-  const remove = (index: number) => {
-    if (disabled || busy.current) return;
-    const next = blocksRef.current.filter((_, i) => i !== index); blocksRef.current = next;
-    setBlocks(next); setNotice('drag'); onTap();
-    requestAnimationFrame(() => scene.current?.querySelector<HTMLButtonElement>('.bs-remove:not(:disabled), [data-item-id]')?.focus({ preventScroll: true }));
-    const status = compareWeights(question.left, totalWeight(next));
-    if (status !== 'equal') say(`balance-${status}`);
+  const remove = (key: number) => {
+    if (disabled) return;
+    setBlocks(blocks.filter(b => b.key !== key)); setNotice(null); onTap();
+    focusControl();
   };
-  const check = (choice?: Comparison) => {
-    if (disabled || busy.current) return;
-    if (acceptsBalance(question, blocksRef.current, choice)) {
-      busy.current = true; setPhase('success'); setSelected(null); effect('correct');
-      say(question.mode === 'compare' ? 'balance-correct' : 'balance-equal');
-    } else { setNotice('retry'); effect('incorrect'); say('balance-retry'); }
+  const answer = (choice: Comparison) => {
+    if (disabled || choice === guess) return;
+    setGuess(choice); onTap();
   };
-  const angle = balanceAngle(question.left, right);
-  const leftObject = balanceObjects[question.leftObject], rightObject = balanceObjects[question.rightObject];
-  const statusText = phase === 'success' ? question.mode === 'compare' ? text.correct : text.praise : text[comparison];
-  return <div ref={scene} className="bs-scene" data-round={round + 1} data-question={question.id} data-mode={question.mode} data-left={question.left} data-right={right} data-phase={phase}>
-    <div className="bs-goal"><div><p>{label(text.round, round + 1)}{secondary(text.round, round + 1)}</p><h2>{label(text[question.mode])}{secondary(text[question.mode])}</h2></div><button className="gc-button" disabled={disabled} onClick={() => say('howto-balance-scale')}>{label(text.listen)}{secondary(text.listen)}</button></div>
-    <div className="bs-stage" style={{ '--bs-arm-span': `${SCALE_ART.armSpan}%`, '--bs-angle': `${angle}deg`, '--bs-arm-radius': `${SCALE_ART.armSpan / 2}cqw`, '--bs-pivot-y': `${SCALE_ART.pivotY}%`, '--bs-seat': `${SCALE_ART.seat}%` } as CSSProperties}>
-      <div className="bs-diorama">
+  const hint = phase === 'success' ? compare ? text.correct : text.praise
+    : compare ? locked ? text.guess : settled ? text.retry : text.compare
+    : notice === 'full' ? text.full : notice === 'start' || !blocks.length ? text.drag
+    : comparison === 'right' ? text.tooMuch : comparison === 'left' ? text.more : text.equal;
+  const reveal = !compare || (guess !== null && settled);
+  const pan = (side: 'left' | 'right') => {
+    const objects = side === 'left' ? question.leftObjects : question.rightObjects;
+    const weight = side === 'left' ? question.left : right;
+    return <div className={`bs-pan bs-${side}`}>
+      <Art name="scene-pan" className="bs-pan-art" />
+      {side === 'left' || compare
+        ? <div className="bs-object" data-count={objects.length}>{objects.map(i => <span key={i} data-weight={balanceObjects[i].weight}><Art name={balanceObjects[i].id} /></span>)}</div>
+        : <div className="bs-placed" data-count={blocks.length}>{blocks.map(b => <button key={b.key} type="button" className="bs-remove" disabled={disabled} aria-label={label(text.remove, b.weight)} onClick={() => remove(b.key)}><Block weight={b.weight} /></button>)}</div>}
+      <Art name="scene-pan-front" className="bs-pan-front" />
+      {(side === 'left' || compare || weight > 0) && <p className="bs-tag">{reveal ? <>{label(text.unit, weight)}{secondary(text.unit, weight)}</> : '?'}</p>}
+      {compare && <button type="button" className="bs-choose" data-answer={side} aria-pressed={guess === side} disabled={disabled} onClick={() => answer(side)}
+        aria-label={`${label(side === 'left' ? text.chooseLeft : text.chooseRight)}: ${objects.map(i => pick(balanceObjects[i].label)).join(' + ')}`} />}
+    </div>;
+  };
+  return <div ref={scene} className="bs-scene" data-round={round + 1} data-question={question.id} data-mode={question.mode} data-left={question.left} data-right={right} data-phase={phase} data-settled={settled}>
+    <div className="gc-caption" role="status"><strong>{label(hint)}</strong>{secondary(hint)}</div>
+    <div ref={stage} className="bs-stage" style={{ '--bs-arm-span': `${SCALE_ART.armSpan}%`, '--bs-arm-radius': `${SCALE_ART.armSpan / 2}cqw`, '--bs-pivot-y': `${SCALE_ART.pivotY}%`, '--bs-seat': `${SCALE_ART.seat}%` } as CSSProperties}>
       <Art name="scene-island" className="bs-island" />
       <Art name="scene-base" className="bs-base" />
+      <svg className="bs-gauge" viewBox="-50 -8 100 66" aria-hidden="true">
+        <path d="M-37 27A46 46 0 0 0 37 27" fill="none" stroke="#fff3cf" strokeWidth="9" strokeLinecap="round" />
+        <path d="M-37 27A46 46 0 0 0 37 27" fill="none" stroke="#b48325" strokeWidth="2" />
+        <circle cy="46" r="6" className="bs-gauge-mark" />
+        <g className="bs-needle"><path d="M-5 0L-2.6 34 0 42 2.6 34 5 0Z" fill="#c8402f" /></g>
+      </svg>
       <div className="bs-beam"><Art name="scene-beam" /></div>
-      <div className="bs-pan bs-left"><Art name="scene-pan" className="bs-pan-art" /><div className="bs-object"><Art name={leftObject.id} /></div><Art name="scene-pan-front" className="bs-pan-front" /></div>
-      <div className="bs-pan bs-right" data-drop-id="balance-right"><Art name="scene-pan" className="bs-pan-art" />
-        {question.mode === 'compare' ? <div className="bs-object"><Art name={rightObject.id} /></div> : <div className="bs-placed">{blocks.map((weight, i) => <button key={i} type="button" className="bs-remove" disabled={disabled} aria-label={label(text.remove, weight)} onClick={() => remove(i)}><Block weight={weight} /></button>)}</div>}
-        <Art name="scene-pan-front" className="bs-pan-front" />
-      </div>
-      </div>
-      <div className="bs-labels">
-        <div className="bs-pan-label"><span>{label(text.leftPan)}{secondary(text.leftPan)}</span><strong>{label(leftObject.label)}{secondary(leftObject.label)}</strong><span>{label(text.unit, question.left)}{secondary(text.unit, question.left)}</span></div>
-        <div className="bs-pan-label"><span>{label(text.rightPan)}{secondary(text.rightPan)}</span>{question.mode === 'compare' && <strong>{label(rightObject.label)}{secondary(rightObject.label)}</strong>}<span>{label(text.unit, right)}{secondary(text.unit, right)}</span></div>
-      </div>
-      {question.mode === 'balance' && <div className="bs-tray"><Art name="scene-tray" className="bs-tray-art" />{weightsForLevel(level).map(weight => <div key={weight}><DragItem id={String(weight)} label={label(text.block, weight)} selected={selected === weight} disabled={disabled} onSelect={() => { setSelected(weight); setNotice('selected'); onTap(); }} onDrop={place}><Block weight={weight} /></DragItem><span>{label(text.unit, weight)}{secondary(text.unit, weight)}</span></div>)}</div>}
+      {!compare && <div className="bs-dropzone" data-drop-id="balance-right" />}
+      {pan('left')}{pan('right')}
     </div>
-    <div className="bs-status" role="status"><strong><span aria-hidden="true">{comparison === 'equal' ? '=' : comparison === 'left' ? '◀' : '▶'}</span> {label(statusText)}</strong>{secondary(statusText)}</div>
-    <div className="bs-controls">
-      {question.mode === 'balance' ? <><div className="bs-actions"><button className="gc-button" disabled={disabled || selected === null} data-place onClick={() => { if (selected !== null) place(String(selected), 'balance-right'); }}>{label(text.place)}{secondary(text.place)}</button><button className="gc-button gc-primary" disabled={disabled} data-check onClick={() => check()}>{label(text.check)}{secondary(text.check)}</button></div></> : <div className="bs-answers">{(['left', 'equal', 'right'] as const).map(choice => { const t = choice === 'left' ? text.chooseLeft : choice === 'right' ? text.chooseRight : text.chooseEqual; return <button className="gc-button" key={choice} data-answer={choice} disabled={disabled} onClick={() => check(choice)}><span aria-hidden="true">{choice === 'equal' ? '=' : choice === 'left' ? '◀' : '▶'}</span>{label(t)}{secondary(t)}</button>; })}</div>}
-      <p className="bs-hint">{label(question.mode === 'compare' && notice === 'drag' ? text.compare : text[notice])}{secondary(question.mode === 'compare' && notice === 'drag' ? text.compare : text[notice])}</p>
-      <div className="bs-round-actions"><p>{label(text.toy)}{secondary(text.toy)}</p><button className="gc-button" disabled={disabled} data-new-round onClick={() => { onTap(); changeQuestion(round); }}>{label(text.newRound)}{secondary(text.newRound)}</button></div>
-    </div>
+    {compare ? <button type="button" className="gc-button bs-equal" data-answer="equal" aria-pressed={guess === 'equal'} disabled={disabled} onClick={() => answer('equal')}><b aria-hidden="true">=</b>{label(text.chooseEqual)}{secondary(text.chooseEqual)}</button>
+      : <div className="bs-bench" role="group" aria-label={label(text.balance)}>
+        <Art name="island" className="bs-bench-art" />
+        <div className="bs-tray">{weightsForLevel(level).map(weight => <DragItem key={weight} id={String(weight)} label={label(text.block, weight)} selected={false} disabled={disabled} onSelect={() => place(String(weight))} onDrop={place}><Block weight={weight} /></DragItem>)}</div>
+      </div>}
   </div>;
 }

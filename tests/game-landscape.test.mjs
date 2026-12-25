@@ -26,11 +26,9 @@ test('island exceptions never exempt rail controls or waiting sequence toys',()=
   assert.match(landscapeProblems({...row,slug:'sequence',buttons:[{...small,item:'size-0'}]}).join(),/small/);
 });
 
-test('landscape boards opt in independently of fullscreen, and legacy reward stars stay hidden',()=>{
-  assert.deepEqual(Object.entries(gamePresentation).filter(([,v])=>v.landscapeBoard).map(([k])=>k).sort(),['arabic-match','canal-lock','coin-box','color-match','find-object','marble-run','memory','puzzle','sandcastle','sequence','shape-match','sort','track-builder']);
-  assert.equal(gamePresentation.memory.fullscreen,undefined);
-  assert.equal(gamePresentation.puzzle.fullscreen,undefined);
-  assert.equal(gamePresentation['light-maze'].fullscreen,true);
+test('every game is landscape-only on phones, all but the maze use the shared landscape board, and legacy reward stars stay hidden',()=>{
+  assert.deepEqual(Object.entries(gamePresentation).filter(([,v])=>v.landscapeBoard).map(([k])=>k).sort(),Object.keys(gamePresentation).filter(k=>k!=='light-maze').sort());
+  for(const [slug,theme] of Object.entries(gamePresentation)) assert.equal(theme.fullscreen,true,slug+' must show the rotate gate in portrait');
   assert.equal(SHOW_REWARD_STARS,false);
 });
 

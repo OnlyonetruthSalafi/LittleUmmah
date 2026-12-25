@@ -102,7 +102,7 @@
 
 .mem-face { position: absolute; inset: 0; backface-visibility: hidden; }
 .mem-face img { width: 100%; height: 100%; object-fit: contain; transition: filter 200ms ease-out; }
-.mem-face img { filter: drop-shadow(0 6px 5px #17659440); }
+.mem-face img { filter: drop-shadow(0 4px 3px #6b4a1c59); }
 .mem-face-front { transform: rotateY(180deg); }
 
 /* ── จับคู่ได้ ────────────────────────────────────────────────────────── */
@@ -210,10 +210,34 @@
   .mem-grid { --gx: 4px; --gy: 3px; }
 }
 
-/* มือถือแนวนอน — ซ่อนแถบที่ไม่จำเป็น เหลือพื้นที่ให้เกาะมากที่สุด */
-@media (max-height: 520px) and (orientation: landscape) {
-  .gc-focus[data-game='memory'] .gc-instruction,
-  .gc-focus[data-game='memory'] .gc-feedback { display: none; }
-  .isl-board { max-width: min(100%, 68vh); }
-  .mem-stats { padding: 4px 16px; font-size: 12px; }
+/* แนวนอน: เกาะกว้างเต็มฉาก การ์ดวางบนผิวหินอ่อนของเกาะโดยตรง
+   ขอบเกาะซ้ายขวาอยู่หลังปุ่มลอย ผิวครีมเริ่มที่ 14% จึงไม่โดนปุ่มบัง (ปุ่มกินถึง 70px) */
+@media (orientation: landscape) {
+  .gc-focus[data-game='memory'] :is(.gc-instruction h2, .gc-playing-guide, .gc-feedback) { display: none; }
+  .mem-scene { position: relative; width: 100%; height: 100%; margin: 0; overflow: visible; container-type: size; }
+  .mem-stats { position: absolute; z-index: 3; top: 6px; left: 50%; translate: -50% 0; white-space: nowrap; background: #fff6df; color: #173e50; }
+  .mem-scene .isl-board {
+    position: absolute; left: 50%; top: 53%; translate: -50% -50%; margin: 0; max-width: none;
+    width: min(107cqw, 206cqh); aspect-ratio: 1800 / 875;
+    --surface-l: 12.6%; --surface-r: 12.6%; --surface-t: 13.4%; --surface-b: 16.2%;
+  }
+  .mem-scene .isl-art { animation: none; }
+  /* 16 ใบเรียง 5-6-5 สมมาตร แถวบนเว้นมุมให้ปุ่มลอย (ใช้ left เพราะ translate ใช้กับการแจกไพ่) */
+  .mem-grid[data-count='16'] > :nth-child(13) { grid-column-start: auto; }
+  .mem-grid[data-count='16'] > :is(:nth-child(6), :nth-child(12)) { grid-column-start: 1; }
+  .mem-grid[data-count='16'] > :is(:nth-child(-n + 5), :nth-child(n + 12)) { left: calc((var(--mem-card) + var(--gx)) / 2); }
+  .mem-grid { --gx: clamp(4px, 1cqw, 14px); --gy: clamp(3px, 1.6cqh, 12px); }
 }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mem-stats { padding: 3px 14px; font-size: 12px; }
+}
+/* การ์ดแจกลงโต๊ะทีละใบตอนเริ่ม และยกตัวขึ้นตอนพลิก เหมือนหยิบไพ่จริง */
+.mem-card::after {
+  content: ''; position: absolute; z-index: -1; inset: 78% 6% -4%; border-radius: 50%; background: #7a5a2e4d; filter: blur(5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mem-card { animation: mem-deal 420ms cubic-bezier(.2, .8, .3, 1) calc(var(--i, 0) * 45ms) backwards; }
+  .mem-card[data-shown]:not([data-matched]) .mem-card-inner { animation: mem-lift 460ms ease-out; }
+}
+@keyframes mem-deal { from { translate: 0 -60cqh; opacity: 0; } }
+@keyframes mem-lift { 45% { translate: 0 -16px; scale: 1.06; } }

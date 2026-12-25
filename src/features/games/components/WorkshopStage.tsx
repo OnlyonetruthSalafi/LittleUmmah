@@ -12,17 +12,20 @@ export function pointOnBoard(element: Element, clientX: number, clientY: number)
 }
 export function at({ x, y }: Point): CSSProperties { return { left: x/9.6+'%', top: y/4.8+'%' }; }
 
-export function WorkshopStage({ slug, level, stage, children, message, action }: {
-  slug: string; level: number; stage: RefObject<HTMLDivElement | null>; children: ReactNode; message: Text; action?: ReactNode;
+export function WorkshopStage({ slug, level = 1, art, stage, children, message, action, caption }: {
+  slug: string; level?: number; art?: string; stage?: RefObject<HTMLDivElement | null>; children: ReactNode; message: Text; action?: ReactNode;
+  /** ภาพประกอบคำบอก วางหน้าข้อความ */ caption?: ReactNode;
 }) {
   const { pick, sub } = useDict();
-  return <div className="ws-board" data-workshop={slug}>
+  const scene = art ?? '/games/'+slug+'/level-'+level+'.webp';
+  return <div className="ws-board" data-workshop={slug} style={{ '--ws-scene': `url(${scene})` } as CSSProperties}>
     <div className="ws-stage" ref={stage}>
-      <GameImage src={'/games/'+slug+'/level-'+level+'.webp'} alt="" width={1120} height={560}
+      <GameImage src={scene} alt="" width={1120} height={560}
         loading="eager" fetchPriority="high" draggable={false} unoptimized />
       {children}
     </div>
-    <div className="ws-console"><div role="status"><strong>{pick(message)}</strong>{sub && <small lang="en">{message.en}</small>}</div>{action}</div>
+    <div className="gc-caption" data-picture={!!caption || undefined}>{caption}<p role="status"><strong>{pick(message)}</strong>{sub && <small lang="en">{message.en}</small>}</p></div>
+    {action && <div className="ws-action-dock">{action}</div>}
   </div>;
 }
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useDict } from '@/i18n/LocaleProvider';
-import { MachineLabel, useMachineStep } from '../components/MachineControls';
+import { MachineLabel, SceneButton, useMachineStep } from '../components/MachineControls';
+import { WorkshopStage } from '../components/WorkshopStage';
 import { PressScene } from '../components/ToyMachineScenes';
 import type { PlayProps } from '../components/GameShell';
 import { arabicLetterSets, arabicSetPrompt, boardContent } from '../data/content';
@@ -10,7 +11,7 @@ import { shuffle } from '../engine/rules';
 
 const rotate = { th: 'หมุนแม่พิมพ์', en: 'Turn dial' };
 const stamp = { th: 'โยกคันพิมพ์', en: 'Pull lever' };
-const match = { th: 'หมุนให้อักษรล่างสุดตรงกับต้นแบบ แล้วโยกคันพิมพ์', en: 'Match the bottom die to the sample, then pull the lever' };
+const match = { th: 'หมุนอักษรในกรอบทองให้ตรงต้นแบบ', en: 'Turn until the gold frame matches the sample' };
 const retry = { th: 'รอยพิมพ์ต่างจากต้นแบบ ลองหมุนอีกครั้ง', en: 'Compare the print with the sample and turn again' };
 const success = { th: 'ตรงกับต้นแบบ! ส่งแผ่นพิมพ์ไปเก็บ', en: 'A match! Feed the print onto the stack' };
 const close = { th: 'กลับไปพิมพ์', en: 'Back to press' };
@@ -86,17 +87,15 @@ function PressRound({ unit, level, paused, openSets, onProgress, onFeedback, onC
     if (enabled) { onTap(); setPhase('strike'); }
   }
   const sheet = round.order.slice(0, phase === 'feed' ? done - 1 : done);
-  return <div className="toy-machine press-game" data-phase={phase} data-specimen={specimen} data-die={die}>
-    <div className="machine-status" role="status"><span className="machine-light" aria-hidden="true"/><span><MachineLabel label={miss ? retry : phase === 'feed' ? success : match}/></span></div>
-    <PressScene letters={round.letters} turns={turns} specimen={specimen} down={phase === 'strike'}
-      impression={phase === 'inspect' || phase === 'feed' || miss ? die : null} sheet={sheet} onTurn={enabled ? turn : undefined} onPull={enabled ? pull : undefined}/>
-    <div className="machine-console press-console">
-      <button type="button" data-action="sets" onClick={() => { if (enabled) openSets(); }} disabled={paused} aria-disabled={!enabled}>
-        <span aria-hidden="true">▦</span><span><MachineLabel label={arabicLetterSets[unit].title}/></span>
-      </button>
-      <button type="button" data-action="rotate" disabled={paused} aria-disabled={!enabled} onClick={turn}><span className="press-readout" lang="ar" aria-hidden="true">{die}</span><span><MachineLabel label={rotate}/></span></button>
-      <button type="button" data-action="stamp" className="machine-actuate" disabled={paused} aria-disabled={!enabled} onClick={pull}><span aria-hidden="true">↓</span><span><MachineLabel label={stamp}/></span></button>
-    </div>
+  return <div className="press-game toy-scene" data-phase={phase} data-specimen={specimen} data-die={die}>
+    <WorkshopStage slug="arabic-match" art="/games/toy-machines/press.webp" message={miss ? retry : phase === 'feed' ? success : match}>
+      <PressScene letters={round.letters} turns={turns} specimen={specimen} down={phase === 'strike'} impression={phase === 'inspect' || phase === 'feed' || miss ? die : null} sheet={sheet}/>
+      <SceneButton data-action="rotate" x={506} y={208} w={196} h={290} disabled={paused} ready={enabled} cue={enabled && die !== specimen && !miss && level === 1} onPress={turn} tag={rotate}/>
+      <SceneButton data-action="stamp" x={692} y={155} w={176} h={190} disabled={paused} ready={enabled} cue={enabled && die === specimen && level === 1} onPress={pull} tag={stamp}/>
+      <SceneButton data-action="sets" className="scene-button press-drawer" x={300} y={414} w={230} h={100} disabled={paused} ready={enabled} onPress={openSets}>
+        <span lang="ar" dir="rtl" aria-hidden="true">{arabicLetterSets[unit].letters.slice(0, 4).join(' ')}</span><span><MachineLabel label={arabicLetterSets[unit].title}/></span>
+      </SceneButton>
+    </WorkshopStage>
     <p className="sr-only" aria-live="polite"><MachineLabel label={{th:'ต้นแบบ',en:'Sample'}}/> <span lang="ar">{specimen}</span> · <MachineLabel label={{th:'แม่พิมพ์',en:'Die'}}/> <span lang="ar">{die}</span></p>
   </div>;
 }

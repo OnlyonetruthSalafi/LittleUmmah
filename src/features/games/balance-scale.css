@@ -1,117 +1,75 @@
-/* All header typography, progress and buttons inherit the shared GameShell. */
-.gc-focus[data-game='balance-scale'][data-status='playing'] :is(.gc-instruction,.gc-feedback){display:none}
-.gc-focus[data-game='balance-scale'] .gc-board{padding:0;border:0;background:transparent;box-shadow:none}
-.gc-focus[data-game='balance-scale'] .gc-voice-scene{width:min(100%,460px,calc(100dvh - 250px))}
-.gc-focus[data-game='balance-scale'] .gc-audio-note{margin-top:4px;padding:2px;font-size:10px;line-height:1.3}
-.bs-scene{color:var(--color-ink);width:100%;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.bs-scene small{display:block;font-size:11px;line-height:1.25;font-weight:500}
-.bs-goal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;border-radius:20px;background:white}
-.bs-goal h2{font-size:17px;font-weight:800;line-height:1.3;margin:0}.bs-goal p{font-size:12px;margin:0}.bs-goal p small{display:inline;margin-left:6px}
-.bs-goal .gc-button{padding:3px 8px;min-width:72px;flex:none;font-size:12px}
-/* The measured pivot is shared by the static pillar and the moving beam.
-   The pan's ring starts at each endpoint; counterrotation keeps dishes upright. */
-.bs-stage{position:relative;width:100%;max-width:530px;height:365px;margin:auto;isolation:isolate;container-type:inline-size}
-.bs-diorama{position:absolute;inset:0 0 auto;height:305px;isolation:isolate}
-.bs-island,.bs-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-2;pointer-events:none}
-.bs-base{z-index:-1}
-.bs-beam{position:absolute;left:calc(50% - var(--bs-arm-span)/2);top:var(--bs-pivot-y);width:var(--bs-arm-span);height:0;transform-origin:center;rotate:var(--bs-angle);z-index:3;pointer-events:none}
-.bs-beam img{position:absolute;left:-6%;top:-16px;width:112%;max-width:none;height:32px;object-fit:fill}
-.bs-beam::before{content:'';position:absolute;left:0;right:0;top:-3px;height:6px;border-radius:6px;background:#dba72d;z-index:-1}
-.bs-pan{position:absolute;top:var(--bs-pivot-y);width:44%;height:148px;translate:-50% 0;transform:rotate(var(--bs-angle)) translateX(var(--bs-radius)) rotate(calc(-1 * var(--bs-angle)));transform-origin:50% 0;left:50%;isolation:isolate}
-.bs-left{--bs-radius:calc(-1 * var(--bs-arm-radius))}.bs-right{--bs-radius:var(--bs-arm-radius)}
-.bs-pan-art,.bs-pan-front{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
-.bs-pan-art{z-index:-1}.bs-pan-front{z-index:2}
-.bs-pan::after{content:'';position:absolute;left:5%;right:5%;bottom:2%;height:16%;border-radius:50%;background:#fff8e4;border:2px solid #b48325;z-index:-2}
-.bs-object{position:absolute;bottom:calc(100% - var(--bs-seat));left:0;width:100%;display:flex;justify-content:center;align-items:flex-end;filter:drop-shadow(0 4px 2px #69430880)}
-.bs-object>img{height:80px;width:90px;object-fit:contain}
-.bs-labels{position:absolute;bottom:0;left:1%;right:1%;display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:stretch}
-.bs-pan-label{min-height:48px;text-align:center;font-size:11px;font-weight:700;background:#fff8e4;border:1px solid #e3c47e;border-radius:10px;padding:2px;line-height:1.25;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 0 #bba16c}
-.bs-pan-label small{display:inline;margin-left:3px;font-size:10px}
-.bs-placed{position:absolute;bottom:calc(100% - var(--bs-seat));left:0;display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:64px;gap:0;align-content:end;justify-content:center;width:100%}
-.bs-remove{position:relative;width:64px;height:64px;border:0;border-radius:10px;background:transparent;padding:0;cursor:pointer;box-shadow:none}
-.bs-block-art{display:block;position:relative;width:64px;height:64px;border-radius:12px;filter:drop-shadow(0 4px 2px #69430880)}
-.bs-block-art:not(:has(img)){background:#1e5fbf}.bs-block-art img{width:100%;height:100%;object-fit:contain}.bs-dots{position:absolute;left:33%;top:47%;display:flex;gap:3px;flex-wrap:wrap;max-width:36px}.bs-dots i{display:block;width:8px;height:8px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #123a72}
-.bs-status{text-align:center;min-height:37px;font-size:15px;line-height:1.3;background:#ffffffd9;border-radius:12px;padding:2px}.bs-status strong>span{display:inline-block;min-width:23px;font-size:21px;vertical-align:middle}
-.bs-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}
-.bs-tray{position:absolute;left:10%;bottom:54px;width:80%;height:74px;display:flex;justify-content:center;gap:18px;isolation:isolate}
-.bs-tray-art{position:absolute;left:0;bottom:0;width:100%;height:40px;object-fit:fill;z-index:-1;pointer-events:none}
-.bs-tray>div{width:64px;text-align:center;font-size:11px;font-weight:700}
-.bs-tray .gc-object-button{width:64px;height:64px;min-width:64px;min-height:64px;padding:0;background:transparent;border:0;box-shadow:none}
-.bs-tray .gc-object-button:hover,.bs-tray .gc-object-button:focus-visible{filter:drop-shadow(0 3px 2px #69430880)}
-.bs-tray>div>span{display:none}
-.bs-actions{display:contents}.bs-actions .gc-button{grid-row:1;font-size:12px;padding:3px}.bs-actions small{font-size:10px}.bs-answers{grid-column:1/-1;grid-row:1;display:flex;gap:8px;justify-content:center}.bs-answers .gc-button{flex:1;min-width:64px;padding:4px}.bs-answers .gc-button>span{font-size:21px;line-height:1}
-.bs-hint{background:#fff8e4;border-radius:8px;color:#123a72;grid-column:1/-1;grid-row:2;text-align:center;font-size:11px;line-height:1.3;margin:0;min-height:30px}.bs-hint small{font-size:10px}
-.bs-round-actions{display:contents}.bs-round-actions p{background:#fff8e4;border-radius:8px;color:#123a72;grid-column:1/-1;grid-row:3;text-align:center;font-size:10px;line-height:1.3;margin:0}.bs-round-actions p small{display:inline;font-size:10px;margin-left:4px}.bs-round-actions .gc-button{grid-column:3;grid-row:1;font-size:12px;padding:3px;min-width:64px}
-.bs-controls:has(.bs-answers) .bs-round-actions .gc-button{grid-row:2}
-.bs-controls:has(.bs-answers) .bs-hint{grid-row:3}
-.bs-controls:has(.bs-answers) .bs-round-actions p{grid-row:4}
-.bs-scene button:focus-visible{outline:3px solid #123a72;outline-offset:3px}.bs-remove:focus-visible{background:white}.bs-remove:hover,.bs-remove:active{box-shadow:0 4px 8px #123a7266}
-@media(prefers-reduced-motion:no-preference){.bs-beam{transition:rotate 300ms ease-out}.bs-pan{transition:transform 300ms ease-out}.bs-remove:active{scale:.98}}
-@media(prefers-reduced-motion:reduce){.bs-beam,.bs-pan{transition:none}}
-
-@media(max-width:639px){
- .gc-focus[data-game='balance-scale'][data-status='playing'] .gc-play-container{position:relative}
- .bs-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
- .bs-controls .bs-answers{grid-column:1/4}
- .bs-round-actions p{display:none}
- .bs-controls:has(.bs-answers) .bs-round-actions .gc-button{grid-column:3;grid-row:2}
- .bs-controls:has(.bs-answers) .bs-hint{grid-row:2;grid-column:1/3;min-height:64px;display:flex;flex-direction:column;justify-content:center}
- .gc-focus[data-game='balance-scale'][data-status='playing'] .gc-bottom-controls{position:absolute;right:0;bottom:36px;width:calc((100% - 18px)/4);margin:0}
- .gc-focus[data-game='balance-scale'][data-status='playing'] .gc-bottom-controls .gc-button{width:100%;min-width:64px;font-size:11px;padding:2px}
- .gc-focus[data-game='balance-scale']:has(.bs-answers) .gc-bottom-controls{bottom:0}
- .gc-focus[data-game='balance-scale']:has(.gc-audio-note) .gc-bottom-controls{bottom:53px}
- .gc-focus[data-game='balance-scale']:has(.gc-audio-note):has(.bs-answers) .gc-bottom-controls{bottom:17px}
- .bs-scene[data-mode='compare'] .bs-stage{height:301px}
- .bs-scene[data-mode='compare'] .bs-diorama{height:247px}
- .bs-scene[data-mode='compare'] .bs-pan{height:120px}
+/* เกมตาชั่ง: ตาชั่งใหญ่กลางฉาก แท่นวางบล็อกอยู่ทางขวา
+   ทุกขนาดบนตาชั่งเป็น cqw/cqh ของ .bs-stage จึงขยายไปด้วยกันทั้งชุด
+   จุดหมุนวัดจากภาพจริง (balanceScaleArt.ts) มุมเอียง --bs-angle มาจากสปริงใน BalanceScaleBoard */
+.bs-scene { position: relative; width: 100%; height: 100%; min-height: 300px; color: var(--color-ink); container-type: size; }
+.bs-stage {
+  position: absolute; isolation: isolate; container-type: size; --bs-angle: 0deg;
+  height: 112cqh; width: min(126cqh, 62cqw); left: calc(41cqw - min(63cqh, 31cqw)); top: 5cqh;
 }
-@media(min-width:640px) and (min-height:551px){
- .bs-stage{height:470px}.bs-diorama{height:390px}.bs-pan{height:180px}
- .bs-goal h2{font-size:21px}.bs-object>img{height:100px;width:110px}
- .bs-tray{bottom:54px;height:84px}.bs-tray-art{height:48px}
+.bs-scene[data-mode='compare'] .bs-stage { left: calc(47cqw - min(63cqh, 31cqw)); }
+.bs-island, .bs-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -2; pointer-events: none; }
+.bs-base { z-index: -1; }
+.bs-gauge { position: absolute; left: 50%; top: var(--bs-pivot-y); width: 25cqw; translate: -50% -12%; z-index: 2; overflow: visible; pointer-events: none; }
+.bs-needle { transform: rotate(calc(var(--bs-angle) * -2.6)); }
+.bs-gauge-mark { fill: #7c97a6; transition: fill 200ms ease-out; }
+.bs-scene[data-phase='success'][data-mode='balance'] .bs-gauge-mark { fill: #18925a; }
+.bs-beam { position: absolute; left: calc(50% - var(--bs-arm-span) / 2); top: var(--bs-pivot-y); width: var(--bs-arm-span); height: 0; rotate: var(--bs-angle); z-index: 3; pointer-events: none; }
+.bs-beam img { position: absolute; left: -6%; top: -3.6cqh; width: 112%; max-width: none; height: 7.2cqh; object-fit: fill; }
+.bs-pan {
+  position: absolute; left: 50%; top: var(--bs-pivot-y); width: 43cqw; height: 45cqh; translate: -50% 0; isolation: isolate; z-index: 4;
+  transform: rotate(var(--bs-angle)) translateX(var(--bs-radius)) rotate(calc(-1 * var(--bs-angle))); transform-origin: 50% 0; pointer-events: none;
 }
-@media(min-width:1100px) and (min-height:600px) and (max-height:850px) and (min-aspect-ratio:3/2){
- .gc-focus[data-game='balance-scale'] .gc-board,.bs-scene{display:contents}
- .bs-goal{grid-area:instruction}.bs-goal .gc-button{width:90px}
- .bs-stage{grid-area:board;width:100%;max-width:510px;height:560px}
- .bs-diorama{height:490px}.bs-pan{height:215px}
- .bs-status{grid-area:feedback}.bs-controls{grid-column:1;grid-row:5;gap:10px}
- .bs-object>img{height:110px;width:120px}
- .bs-tray{height:92px;bottom:54px}.bs-tray-art{height:52px}
- .bs-tray>div,.bs-tray .gc-object-button,.bs-tray .bs-block-art{width:80px;height:80px}
+.bs-left { --bs-radius: calc(-1 * var(--bs-arm-radius)); }
+.bs-right { --bs-radius: var(--bs-arm-radius); }
+.bs-pan-art, .bs-pan-front { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.bs-pan-art { z-index: -1; }
+.bs-pan-front { z-index: 2; }
+.bs-object, .bs-placed { position: absolute; bottom: calc(100% - var(--bs-seat)); left: 0; width: 100%; display: flex; justify-content: center; align-items: flex-end; }
+/* ของหนักกว่าตัวใหญ่กว่า */
+.bs-object > span { display: block; width: calc(9cqw + 2.5cqw * var(--w, 1)); filter: drop-shadow(0 4px 2px #69430880); }
+.bs-object > [data-weight='2'] { --w: 2; } .bs-object > [data-weight='3'] { --w: 3; } .bs-object > [data-weight='4'] { --w: 4; }
+.bs-object img { display: block; width: 100%; height: auto; max-height: 27cqh; object-fit: contain; object-position: bottom; }
+.bs-object[data-count='2'] > span { margin-inline: -1.2cqw; }
+.bs-placed { flex-wrap: wrap-reverse; padding-inline: calc(50% - 68px); }
+.bs-remove { position: relative; display: grid; place-items: end center; width: 68px; height: 64px; padding: 0; border: 0; background: none; border-radius: 12px; cursor: pointer; pointer-events: auto; }
+.bs-block-art { display: block; position: relative; width: 48px; height: 48px; filter: drop-shadow(0 4px 2px #69430880); }
+.bs-block-art[data-weight='2'] { width: 57px; height: 57px; }
+.bs-block-art[data-weight='3'] { width: 66px; height: 66px; }
+.bs-block-art img { width: 100%; height: 100%; object-fit: contain; }
+.bs-dots { position: absolute; inset: 24% 18% 4% 4%; display: flex; gap: 8%; align-items: center; justify-content: center; }
+.bs-dots i { width: 9px; aspect-ratio: 1; background: #fff; border-radius: 50%; box-shadow: 0 0 0 1px #123a72; }
+.bs-tag { position: absolute; z-index: 3; top: 100%; left: 50%; translate: -50% -14%; margin: 0; padding: 2px 12px 3px; min-width: 40px; border-radius: 10px;
+  background: #fff8e4; border: 2px solid #c99b3d; color: #123a72; font-size: clamp(13px, 3.7cqh, 20px); font-weight: 800; line-height: 1.2; text-align: center; white-space: nowrap; }
+.bs-tag small { font-size: .72em; font-weight: 600; margin-inline-start: 5px; }
+.bs-dropzone { position: absolute; left: 50%; right: -8%; top: 0; bottom: 14%; }
+/* ทายว่าจานไหนหนัก = แตะจานนั้นเลย */
+.bs-choose { position: absolute; inset: 24% 2% 0; z-index: 4; border: 0; border-radius: 26px; background: none; cursor: pointer; pointer-events: auto; }
+.bs-choose[aria-pressed='true'] { box-shadow: inset 0 0 0 4px #1e5fbf; background: #ffffff33; }
+.bs-equal { position: absolute; right: calc(var(--gc-safe-right, 0px) * 0 + 8px); bottom: 14px; min-width: 104px; }
+.bs-equal b { font-size: 26px; line-height: 1; }
+/* แท่นวางบล็อก */
+.bs-bench { position: absolute; right: 0; bottom: -7cqh; width: min(31cqw, 76cqh); aspect-ratio: 1000 / 507; }
+.bs-bench-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bs-tray { position: absolute; left: 3%; right: 3%; bottom: 64%; display: flex; justify-content: center; align-items: flex-end; gap: clamp(0px, .6cqw, 14px); }
+.bs-tray .gc-object-button { display: grid; place-items: end center; width: 64px; min-width: 64px; height: 72px; min-height: 64px; padding: 0; background: none; border: 0; border-radius: 14px; box-shadow: none; }
+.bs-tray .gc-selected-mark { display: none; }
+.bs-scene button:focus-visible { outline: 4px solid #123a72; outline-offset: 2px; }
+@media (min-width: 1000px) and (min-height: 560px) {
+  .bs-tray .gc-object-button { width: 92px; height: 96px; }
+  .bs-remove { width: 86px; height: 82px; }
+  .bs-placed { padding-inline: calc(50% - 87px); }
+  .bs-block-art { width: 62px; height: 62px; }
+  .bs-block-art[data-weight='2'] { width: 74px; height: 74px; }
+  .bs-block-art[data-weight='3'] { width: 86px; height: 86px; }
+  .bs-dots i { width: 12px; }
 }
-@media (orientation: landscape) and (max-height: 550px), (orientation: landscape) and (min-height: 551px) and (max-width: 1099px){
- .gc-focus[data-game='balance-scale']{padding:8px 12px}
- .gc-focus[data-game='balance-scale'][data-status='playing'] .gc-play-container{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:72px 52px 64px 40px 130px;grid-template-areas:'header header';gap:4px 12px}
- .gc-focus[data-game='balance-scale'] .gc-play-container>header{grid-area:header}
- .gc-focus[data-game='balance-scale'] .gc-board,.bs-scene{display:contents}
- .gc-focus[data-game='balance-scale'] .gc-progress-row{grid-column:1;width:100%;margin:0}
- .bs-goal{grid-column:1;grid-row:3;padding:0 4px}.bs-goal h2{font-size:15px}.bs-goal p{font-size:11px}
- .bs-stage{grid-column:2;grid-row:2/6;width:100%;height:280px;align-self:start;margin:0 auto}
- .bs-diorama{left:10%;right:10%;height:270px;container-type:inline-size}.bs-pan{height:125px}
- .bs-object>img{height:72px;width:80px}
- .bs-labels{bottom:0;left:calc(-100% / 1.15 - 12px);right:auto;width:calc(100% / 1.15);gap:4%}.bs-tray{left:10%;bottom:0;width:80%;height:74px;gap:8px}
- .bs-status{grid-column:1;grid-row:4;font-size:12px;min-height:36px}
- .bs-controls{grid-column:1;grid-row:5;display:flex;gap:5px;align-items:start;flex-wrap:wrap;position:relative}
- .bs-actions{display:flex;gap:4px}.bs-actions .gc-button{width:75px;max-width:75px;height:64px;padding:2px;font-size:11px;line-height:1.1}.bs-actions small{font-size:10px}
- .bs-round-actions{display:block;position:absolute;left:158px;top:0;width:90px;z-index:3}.bs-round-actions>p{display:none}.bs-round-actions .gc-button{min-width:90px;font-size:11px;padding:2px}
- .bs-hint{display:none}.bs-answers{width:100%;padding-right:100px}
- .bs-scene[data-mode='compare'] .bs-labels{left:0;width:100%}
- .bs-controls:has(.bs-answers) .bs-round-actions{left:0;top:66px}
- .gc-focus[data-game='balance-scale'] .gc-bottom-controls{grid-column:1;grid-row:5;justify-self:end;align-self:start;margin:0;z-index:3}
- .gc-focus[data-game='balance-scale'] .gc-audio-note{grid-column:1;grid-row:5;align-self:end;margin:0}
- .gc-focus[data-game='balance-scale'] .gc-voice-intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:0}
- .gc-focus[data-game='balance-scale'] .gc-voice-scene{width:260px;margin:0 auto}
- .gc-focus[data-game='balance-scale'] .gc-result{padding:8px;display:grid;grid-template-columns:140px 1fr;align-items:center;margin:8px auto 0}
- .gc-focus[data-game='balance-scale'] .gc-result>img{grid-row:1/4;max-height:150px;width:auto}.gc-focus[data-game='balance-scale'] .gc-result-actions{grid-column:2}
+@media (hover: hover) {
+  .bs-remove:hover, .bs-tray .gc-object-button:hover { filter: brightness(1.08) drop-shadow(0 5px 4px #69430866); }
+  .bs-choose:hover { box-shadow: inset 0 0 0 3px #1e5fbf99; }
 }
-@media(min-width:640px) and (max-width:1099px) and (min-height:551px){
- .bs-scene[data-mode='compare'] .bs-stage{height:400px}
- .bs-scene[data-mode='compare'] .bs-diorama{height:340px}
- .bs-scene[data-mode='compare'] .bs-pan{height:150px}
-}
-
-@media(max-width:639px){
- .gc-focus[data-game='balance-scale']:has(.gc-audio-note) .bs-stage{height:345px}
- .gc-focus[data-game='balance-scale']:has(.gc-audio-note) .bs-scene[data-mode='compare'] .bs-stage{height:281px}
+@media (prefers-reduced-motion: no-preference) {
+  /* บล็อกหล่นลงจานแล้วเด้งนิดเดียว */
+  .bs-remove { animation: bs-land 380ms cubic-bezier(.3, 0, .6, 1) both; }
+  @keyframes bs-land { 0% { translate: 0 -90px; } 62% { translate: 0 0; } 80% { translate: 0 -7px; } 100% { translate: 0 0; } }
+  .bs-tray .gc-object-button:active .bs-block-art, .bs-remove:active .bs-block-art { scale: .96; }
 }

@@ -15,18 +15,18 @@ const seed = (page, balance) => page.evaluate(([balance, today]) => {
   localStorage.setItem('lu-ls-stars', JSON.stringify({ balance, earnedDay: today, earned: [], activeRound: false, freeDay: today }));
 }, [balance, today]);
 try {
-  for (const [w, h] of [[390, 844], [1280, 720]]) {
+  for (const [w, h] of [[844, 390], [1280, 720]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.goto(base + '/parents'); await seed(page, 1);
     // GameShell: ใช้ดาวดวงสุดท้าย → ป้าย; กลับหน้าเลือกด่านแล้วเริ่มใหม่ด้วยเครดิตเดิม → ป้ายยังอยู่
     await page.goto(base + '/games/memory'); await page.locator('.gc-adventure-start').click(); await page.waitForTimeout(4500);
     check(`${w}: last-star badge shows`, await page.locator('[data-ls-last]').isVisible());
-    await page.locator('.gc-bottom-controls button').first().click(); await page.locator('.gc-adventure-start').click(); await page.waitForTimeout(4500);
+    await page.locator('.gc-menu-button').click(); await page.locator('[data-menu=choose]').click(); await page.locator('.gc-adventure-start').click(); await page.waitForTimeout(4500);
     check(`${w}: badge stays when restarting on the same credit`, await page.locator('[data-ls-last]').isVisible());
     // ให้ดาวเพิ่มจากแท็บอื่น (storage event) แล้วเริ่มด่านใหม่ด้วยดาวที่ไม่ใช่ดวงสุดท้าย → ป้ายต้องหาย
     await page.evaluate(today => { localStorage.setItem('lu-ls-stars', JSON.stringify({ balance: 3, earnedDay: today, earned: [], activeRound: false, freeDay: today })); window.dispatchEvent(new StorageEvent('storage', { key: 'lu-ls-stars' })); }, today);
-    await page.locator('.gc-bottom-controls button').last().click(); await page.waitForTimeout(4500);
+    await page.locator('.gc-menu-button').click(); await page.locator('[data-menu=restart]').click(); await page.waitForTimeout(4500);
     check(`${w}: badge cleared after a non-last star round`, await page.locator('[data-ls-last]').count() === 0);
     // เส้นทางเก่า: ป้ายระหว่างเล่น + หน้าชนะเมื่อดาวหมด
     await seed(page, 1); await page.goto(base + '/learn/games/memory/easy');

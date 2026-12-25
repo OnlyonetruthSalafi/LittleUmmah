@@ -17,6 +17,8 @@ import '@/features/games/color-harbor.css';
 import '@/features/games/landscape-play.css';
 import '@/features/games/toy-stations.css';
 import '@/features/games/games/toy-machines.css';
+import '@/features/games/scenic-intro.css';
+import '@/features/games/immersive.css';
 export default function GamesLayout({ children }: { children: ReactNode }) {
   return <>{process.env.NODE_ENV === 'development' && <GameTestControls links/>}{children}</>;
 }

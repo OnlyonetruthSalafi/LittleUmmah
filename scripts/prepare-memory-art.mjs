@@ -38,6 +38,8 @@ const TILES = [
   { src: 'gem.png', out: 'face-gem', rotate: -23.5, card: true },
   { src: 'tree.png', out: 'face-palm', rotate: -22.5, card: true },
   { src: 'light.png', out: 'face-lantern', rotate: -4, card: true },
+  // กระดานเกาะแนวนอน (Codex imagegen 25 ธ.ค. 2026) — รันเฉพาะภาพนี้ด้วย --wide-only
+  { src: 'island-wide.png', out: 'island-wide', rotate: 0, width: 1800, wide: true },
   // กระดานเกาะ ไม่หมุน
   { src: 'islandMain.png', out: 'island', rotate: 0, width: 1100 },
   // หมายเหตุ: ต้นฉบับยังมีดาว จันทร์เสี้ยว และโคมไฟแบบเดี่ยว (ไม่ได้อยู่บนการ์ด)
@@ -56,6 +58,7 @@ try { manifest = JSON.parse(await readFile(manifestPath, 'utf8')); } catch { /* 
 let before = 0, after = 0;
 for (const tile of TILES) {
   if (process.argv.includes('--new-only') && !tile.added) continue;
+  if (process.argv.includes('--wide-only') && !tile.wide) continue;
   const src = path.join(SRC, tile.src);
   const bytes = await readFile(src);
   before += bytes.length;

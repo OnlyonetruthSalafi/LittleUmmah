@@ -1,10 +1,4 @@
 .mill-view { background: #d9caa6; }
-.mill-game .mill-status { justify-content: space-around; gap: 7px; padding: 0 8px; }
-.mill-status button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:64px; min-width:64px; padding:4px 8px; font-weight:800; color:#ffdf90; border-radius:9px; }
-.mill-status button svg { width:24px; height:24px; }
-.mill-status button:focus-visible { outline:3px solid white; }
-.mill-game .mill-controls button { flex:1; flex-direction:column; gap:1px; }
-.mill-game .mill-controls button[aria-disabled='true'] { background:#d5d7c6; color:#465651; }
 .mill-wheel { transform-origin:150px 209px; transition:transform .43s cubic-bezier(.25,.04,.2,1); }
 .mill-gate { transition:transform .19s ease-in-out; }
 .mill-charging { animation:charge-mill .45s ease-in both; }
@@ -20,6 +14,4 @@
 }
 .mill-digits { font-family:var(--font-display),sans-serif; font-variant-numeric:tabular-nums; }
 @media(orientation:landscape) and (max-height:550px) {
-  .toy-machine.mill-game { width:min(100%,calc((var(--gc-height,100dvh) - 156px) * 2.6)); }
 }
-.mill-goal { color:#ffdf90; font-size:1.15em; }

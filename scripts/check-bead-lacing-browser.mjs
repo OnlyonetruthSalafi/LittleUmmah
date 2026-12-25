@@ -57,7 +57,7 @@ await Promise.all([[740,360],[844,390],[932,430],[1024,768],[1280,720]].map(asyn
    const r=BEAD_LEVELS[level-1][ri];await page.waitForFunction(({level,round})=>{const el=document.querySelector('.bl-scene');return el?.dataset.level===String(level)&&el?.dataset.round===String(round);},{level,round:ri+1});
    await page.locator('.bl-scene img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
    if(w===1280)await assertRoundFocus(page);
-   assert.equal(await page.locator('.gc-instruction button:visible').count(),0,'hidden listen control removed from Tab order');
+   {const listen=await page.locator('.gc-instruction button:visible').boundingBox();assert.ok(listen&&Math.min(listen.width,listen.height)>=63.5,'the listen control stays on the scene');}
    // Every distinct pattern bead must also have a distinct shape (no color-only slots).
    const shapeIds=new Map();
    for(const id of r.pattern){const shape=id.split('-')[1];assert.ok(!shapeIds.has(shape)||shapeIds.get(shape)===id,`color-only pattern ${level}/${ri+1}`);shapeIds.set(shape,id);}
@@ -94,7 +94,7 @@ await Promise.all([[740,360],[844,390],[932,430],[1024,768],[1280,720]].map(asyn
  await page.reload();await tabTo(page,'.gc-start-3d');await page.keyboard.press('Enter');await page.locator('.gc-countdown').waitFor({state:'detached',timeout:10000});
  assert.equal(await page.locator('.bl-scene').getAttribute('data-level'),'1');
  await drag(page,context,BEAD_LEVELS[0][0].pattern[0],w!==1280);
- await tabTo(page,'.gc-bottom-controls .gc-button');await page.keyboard.press('Enter');await page.locator('.gc-countdown').waitFor({state:'detached',timeout:10000});
+ await page.locator('.gc-menu-button').click();await page.locator('[data-menu=restart]').click();await page.locator('.gc-countdown').waitFor({state:'detached',timeout:10000});
  assert.equal(await page.locator('.bl-scene').getAttribute('data-placed'),'0');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('little-ummah:games:v1:bead-lacing')).stars),3);
  await context.close();console.log(`PASS ${w}x${h}: all 9 rounds, touch/keyboard, targets, 3 stars`);

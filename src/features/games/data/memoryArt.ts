@@ -31,8 +31,8 @@ export const memorySymbols: MemorySymbol[] = [
 /** ขนาดจริงของไฟล์การ์ด ใช้กำหนด aspect-ratio ให้ช่องการ์ดไม่ขยับตอนโหลด */
 export const CARD_ART = { width: 384, height: 356, back: '/games/memory/card-back.webp' };
 
-/** ขนาดจริงของภาพเกาะ และกรอบพื้นที่วางการ์ดบนผิวครีม วัดจากไฟล์จริงด้วยสคริปต์ */
-export const ISLAND_ART = { src: '/games/memory/island.webp', width: 1100, height: 1079 };
+/** เกาะแนวนอน ผิวครีมวัดด้วย output/games-landscape-art/measure-memory.mjs: ซ้าย 12.6 ขวา 12.5 บน 13.2 ล่าง 15.9 (% ของภาพหลังตัดขอบใส) ใช้ใน memory.css */
+export const ISLAND_ART = { src: '/games/memory/island-wide.webp', width: 1800, height: 875 };
 
 // MEM-1: safe_rectangle_percent from measure.json / measure-tall.json, not visual estimates.
 export const MOBILE_ISLAND_ART = {

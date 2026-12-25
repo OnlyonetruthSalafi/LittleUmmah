@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useDict } from '@/i18n/LocaleProvider';
 import { GalleryScene } from '../components/MillGalleryScenes';
-import { MachineLabel, useMachineStep } from '../components/MachineControls';
+import { MachineLabel, SceneButton, useMachineStep } from '../components/MachineControls';
+import { WorkshopStage } from '../components/WorkshopStage';
 import { ObjectArt } from '../components/Artwork';
 import type { PlayProps } from '../components/GameShell';
 import { findScenes, symbols } from '../data/content';
@@ -54,24 +55,21 @@ export default function FindBoard({ paused, level, onProgress, onFeedback, onCom
     : phase==='print'?{th:'เจอแล้ว! '+target.th,en:'Photographed · '+target.en}
     : show?{th:'ตามหา'+target.th,en:'Find the '+target.en.toLowerCase()}
     : level===2?{th:'ตามหาของที่มีเงาแบบนี้',en:'Find this silhouette'}:discoveryClues[target.id];
-  return <div className="toy-machine gallery-game" data-phase={phase} data-clue={target.id} data-exhibit={exhibit.id}
+  const last=gallery.exhibits.length-1;
+  return <div className="gallery-game toy-scene" data-phase={phase} data-clue={target.id} data-exhibit={exhibit.id}
     data-exhibits={gallery.exhibits.map(o=>o.id).join(',')} data-index={index}>
-    <div className="machine-status gallery-clue">
-      {(show || level===2) && <span className="gallery-sample" data-shadow={!show}><ObjectArt visual={{kind:'icon',value:target.id}}/></span>}
-      <span role="status"><MachineLabel label={clue}/></span>
-    </div>
-    <GalleryScene exhibits={gallery.exhibits} photos={gallery.targets.slice(0,done)} index={index} phase={phase}
-      move={ready?move:undefined} shoot={ready?shoot:undefined}/>
-    <div className="machine-console gallery-controls">
-      <button type="button" data-gallery="prev" aria-disabled={!ready || !index} onClick={()=>move(-1)}><b aria-hidden="true">‹</b><span><MachineLabel label={{th:'เลื่อนซ้าย',en:'Move left'}}/></span></button>
-      <button type="button" data-gallery="shoot" className="machine-actuate" aria-disabled={!ready} onClick={shoot}>
-        <svg viewBox="0 0 32 25" width="26" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M3 5h5l2-4h11l2 4h6a2 2 0 012 2v15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2zm13 2a7 7 0 100 14 7 7 0 000-14zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg>
-        <span><MachineLabel label={{th:'ถ่ายภาพ',en:'Take photo'}}/></span>
-      </button>
-      <button type="button" data-gallery="next" aria-disabled={!ready || index===gallery.exhibits.length-1} onClick={()=>move(1)}><b aria-hidden="true">›</b><span><MachineLabel label={{th:'เลื่อนขวา',en:'Move right'}}/></span></button>
-      {level>1 && <button type="button" data-gallery="peek" aria-pressed={peek} aria-disabled={!ready}
-        onClick={()=>{if(ready) {onTap();setPeek(!peek);}}}><span><MachineLabel label={peek?{th:'กลับไปดูคำใบ้',en:'Show clue'}:{th:'ดูภาพใบ้',en:'Picture hint'}}/></span></button>}
-    </div>
+    <WorkshopStage slug="find-object" art="/games/toy-machines/discovery-gallery.webp" message={clue}
+      caption={(show || level===2) && <span className="gallery-sample" data-shadow={!show}><ObjectArt visual={{kind:'icon',value:target.id}}/></span>}>
+      <GalleryScene exhibits={gallery.exhibits} photos={gallery.targets.slice(0,done)} index={index} phase={phase}/>
+      {index>0 && <SceneButton data-gallery="prev" x={180} y={220} w={290} h={230} ready={ready} onPress={()=>move(-1)} tag={{th:'‹ เลื่อนซ้าย',en:'Move left'}}/>}
+      <SceneButton data-gallery="shoot" x={500} y={240} w={250} h={250} ready={ready} onPress={shoot} aria-label={pick({th:'ถ่ายภาพ',en:'Take photo'})}/>
+      <SceneButton data-gallery="shutter" className="scene-button gallery-shutter-key" x={757} y={416} w={104} h={104} tabIndex={-1} aria-hidden="true" ready={ready} onPress={shoot}>
+        <svg viewBox="0 0 32 25" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M3 5h5l2-4h11l2 4h6a2 2 0 012 2v15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2zm13 2a7 7 0 100 14 7 7 0 000-14zm0 3a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <span><MachineLabel label={{th:'ถ่ายภาพ',en:'Photo'}}/></span>
+      </SceneButton>
+      {index<last && <SceneButton data-gallery="next" x={820} y={220} w={290} h={230} ready={ready} onPress={()=>move(1)} tag={{th:'เลื่อนขวา ›',en:'Move right'}}/>}
+      {level>1 && <SceneButton data-gallery="peek" className="scene-button gallery-hint" x={232} y={416} w={126} h={104} aria-pressed={peek} ready={ready} onPress={()=>{onTap();setPeek(!peek);}}><span><MachineLabel label={peek?{th:'ดูคำใบ้',en:'Clue'}:{th:'ดูภาพใบ้',en:'Picture'}}/></span></SceneButton>}
+    </WorkshopStage>
     <p className="sr-only" aria-live="polite">{pick({th:'ในช่องมองภาพ',en:'In the viewfinder'})} · {pick(exhibit)} · {index+1}/{gallery.exhibits.length}. {level===2 && !show && pick(discoveryClues[target.id])}</p>
   </div>;
 }

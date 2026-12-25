@@ -90,7 +90,7 @@ def dock(two_wagons=False):
         box(x,-.04,.90,2.69,1.83,.22,steel)
         for y in [-.91,.84]: box(x,y,1.10,2.68,.15,.34,mint)
         for xx in [x-1.28,x+1.28]: box(xx,-.04,1.12,.16,1.8,.38,gold)
-    render(out/("quay-two.png" if two_wagons else "quay.png"),(1200,600),(0,0,1.65),16,sky="BCE7E6",elevation=math.radians(22))
+    render(out/("quay-two.png" if two_wagons else "quay.png"),(1600,800),(0,0,1.65),16,sky="BCE7E6",elevation=math.radians(22))
 
 
 def printshop():
@@ -140,7 +140,7 @@ def printshop():
     for x in [4.5,5.25,6.0]:
         cone((x,2.8,.82),.25,.31,.76,["497A90","D58755","547E65"][int((x-4.5)/.75)])
         cone((x,2.8,1.26),.32,.32,.13,navy)
-    render(out/"press.png",(1200,600),(0,0,1.65),16,sky="CBE4DC",elevation=math.radians(22))
+    render(out/"press.png",(1600,800),(0,0,1.65),16,sky="CBE4DC",elevation=math.radians(22))
 
 
 
@@ -192,7 +192,9 @@ def lever():
     render(out/"lever.png",(168,208),(.30,0,.54),2,elevation=0)
 
 
-for model in [dock,lambda: dock(True),printshop,carriage,flywheel,die,lever]:
+picked=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+for name,model in [('quay',dock),('quay-two',lambda: dock(True)),('press',printshop),('carriage',carriage),('flywheel',flywheel),('die',die),('lever',lever)]:
+    if picked and name not in picked: continue
 
     clear()
     model()

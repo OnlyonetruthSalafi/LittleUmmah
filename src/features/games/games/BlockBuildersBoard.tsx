@@ -10,8 +10,6 @@ import { DragItem } from '../components/DragItem';
 import type { PlayProps } from '../components/GameShell';
 import { useGameAudio } from '../audio/useGameAudio';
 import { blockKinds, buildText as text, BUILD_ROUNDS, type BlockShape } from '../data/blockBuilders';
-import { BUILD_ART } from '../data/blockBuildersArt';
-import { gameAssets } from '../data/catalog';
 import { nextBuildPlan, placeBlock, buildComplete } from '../engine/blockBuilders';
 
 function Art({ name, className = '' }: { name: string; className?: string }) {
@@ -30,7 +28,8 @@ export default function BlockBuildersBoard({ level, paused, onProgress, onComple
   const [selected, setSelected] = useState<BlockShape | null>(null);
   const [notice, setNotice] = useState<keyof typeof text>('drag');
   const [voice, setVoice] = useState({ key: '', sequence: 0 });
-  const [rejected, setRejected] = useState({ shape: '', sequence: 0 });
+  // บล็อกที่วางโดยไม่มีฐานหรือผิดรูปทรงจะหล่นลงจริงๆ แทนการขึ้นข้อความอย่างเดียว
+  const [fallen, setFallen] = useState<{ shape: BlockShape; target: string; sequence: number } | null>(null);
   const placedRef = useRef<string[]>([]), initialized = useRef(false), scene = useRef<HTMLDivElement>(null);
   const complete = buildComplete(plan, placed), disabled = paused || complete;
   const focusTray = useCallback(() => requestAnimationFrame(() => scene.current?.querySelector<HTMLButtonElement>('[data-item-id]:not(:disabled)')?.focus({ preventScroll: true })), []);
@@ -78,49 +77,38 @@ export default function BlockBuildersBoard({ level, paused, onProgress, onComple
     const shape = id as BlockShape;
     const result = placeBlock(plan, placedRef.current, { shape, color: blockKinds[shape].color }, target);
     if (result.reason !== 'ok') {
-      setNotice(result.reason); setRejected(r => ({ shape, sequence: r.sequence + 1 })); effect('incorrect'); say(`build-${result.reason}`); return;
+      setNotice(result.reason); setFallen(f => ({ shape, target, sequence: (f?.sequence ?? 0) + 1 })); effect('incorrect'); say(`build-${result.reason}`); return;
     }
     placedRef.current = result.placed; setPlaced(result.placed); setSelected(null);
     effect('correct');
     if (buildComplete(plan, result.placed)) { setNotice('praise'); say('build-praise'); }
     else { setNotice('drag'); focusTray(); }
   };
+  const hint = notice === 'drag' && selected ? null : text[notice];
   return <div ref={scene} className="bb-scene" data-plan={plan.id} data-round={round + 1} data-phase={complete ? 'success' : 'ready'} data-placed={placed.length} data-notice={notice}>
-    <div className="bb-goal">
-      <div className="bb-brief">
-        <Image src={gameAssets.pointer} width={144} height={144} className="bb-guide" alt="" />
-        <div>
-          <p>{label(text.round, round + 1)}{secondary(text.round, round + 1)}</p>
-          <h2>{label(plan.title)}{secondary(plan.title)}</h2>
-        </div>
+    <div className="gc-caption" role="status">{hint
+      ? <><strong>{notice === 'drag' && `${label(plan.title)} · `}{label(hint)}</strong>{secondary(hint)}</>
+      : <><strong>{label(blockKinds[selected!].label)} {label(blockKinds[selected!].colorLabel)}</strong>{secondary(blockKinds[selected!].label)}</>}</div>
+    <div className="bb-stage" style={{ '--bb-columns': columns, '--bb-rows': rows } as CSSProperties}>
+      <div className="bb-island"><Art name="site" /></div>
+      <div className={`bb-building${complete ? ' bb-complete' : ''}`}>
+        {plan.slots.map((slot, i) => {
+          const done = placed.includes(slot.id), ready = slot.supports.every(id => placed.includes(id));
+          return <div key={slot.id} data-shape={slot.shape} data-supported={ready} className={`bb-placement${done ? ' bb-filled' : ''}${selected === slot.shape ? ' bb-matching' : ''}`} style={{ '--bb-x': slot.x, '--bb-y': slot.y, '--bb-w': slot.w } as CSSProperties}><button type="button" data-drop-id={slot.id} data-shape={slot.shape} data-supports={slot.supports.join(',')} data-filled={done} data-supported={ready} disabled={paused || done || complete} className="bb-slot" aria-label={`${label(text.slot, i + 1)}: ${label(blockKinds[slot.shape].label)} ${label(blockKinds[slot.shape].colorLabel)}${done ? `, ${label(text.placed)}` : !ready ? `, ${label(text.support)}` : ''}`} onClick={() => { if (selected) place(selected, slot.id); else setNotice('select'); }}>
+          </button><Block shape={slot.shape} paired={plan.id === 'home-5' && slot.shape === 'cube'} />
+          {fallen?.target === slot.id && <span key={fallen.sequence} className="bb-fall" onAnimationEnd={() => setFallen(null)}><Block shape={fallen.shape} /></span>}
+          </div>;
+        })}
       </div>
-      <div className="bb-actions">
-        <button className="gc-button" disabled={disabled} onClick={() => say('howto-block-builders')}>{label(text.listen)}{secondary(text.listen)}</button>
-        <button className="gc-button" data-new-round disabled={disabled} onClick={() => { onTap(); changePlan(round); }}>{label(text.newRound)}{secondary(text.newRound)}</button>
-      </div>
-    </div>
-    <div className="bb-workspace">
-      <div className="bb-stage" style={{ '--bb-ground': BUILD_ART.ground / 100, '--bb-island-aspect': BUILD_ART.aspect, '--bb-columns': columns, '--bb-rows': rows } as CSSProperties}>
-        <div className="bb-island"><Art name="island" /></div>
-        <div className={`bb-building${complete ? ' bb-complete' : ''}`}>
-          {plan.slots.map((slot, i) => {
-            const done = placed.includes(slot.id), ready = slot.supports.every(id => placed.includes(id));
-            return <div key={slot.id} data-shape={slot.shape} data-supported={ready} className={`bb-placement${done ? ' bb-filled' : ''}${selected === slot.shape ? ' bb-matching' : ''}`} style={{ '--bb-x': slot.x, '--bb-y': slot.y, '--bb-w': slot.w } as CSSProperties}><button type="button" data-drop-id={slot.id} data-shape={slot.shape} data-supports={slot.supports.join(',')} data-filled={done} data-supported={ready} disabled={paused || done || complete} className="bb-slot" aria-label={`${label(text.slot, i + 1)}: ${label(blockKinds[slot.shape].label)} ${label(blockKinds[slot.shape].colorLabel)}${done ? `, ${label(text.placed)}` : !ready ? `, ${label(text.support)}` : ''}`} onClick={() => { if (selected) place(selected, slot.id); else setNotice('select'); }}>
-            </button><Block shape={slot.shape} paired={plan.id === 'home-5' && slot.shape === 'cube'} />
-            </div>;
-          })}
-        </div>
-      </div>
-      <div className="bb-status" role="status"><strong>{label(text[notice])}</strong>{secondary(text[notice])}</div>
     </div>
     <div className="bb-tray" role="group" aria-label={label(text.tray)}>
-      <Art name="tray" className="bb-tray-art" />
-      <div className="bb-pieces">{shapes.map(shape => {
+      <Art name="shelf" className="bb-tray-art" />
+      <div className="bb-pieces" data-count={shapes.length}>{shapes.map(shape => {
         const remaining = plan.slots.filter(s => s.shape === shape && !placed.includes(s.id)).length;
-        return <div className="bb-piece" key={shape} data-rejected={rejected.shape === shape ? rejected.sequence : undefined}>
-          <DragItem id={shape} label={`${label(blockKinds[shape].label)} ${label(blockKinds[shape].colorLabel)}`} selected={selected === shape} disabled={disabled || !remaining} onSelect={() => { setSelected(shape); setNotice('drag'); onTap(); say(`build-${shape}`); }} onDrop={place}>
+        return <div className="bb-piece" key={shape} data-shape={shape} data-empty={!remaining || undefined}>
+          <DragItem id={shape} label={`${label(blockKinds[shape].label)} ${label(blockKinds[shape].colorLabel)} ×${remaining}`} selected={selected === shape} disabled={disabled || !remaining} onSelect={() => { setSelected(shape); setNotice('drag'); onTap(); say(`build-${shape}`); }} onDrop={place}>
             <Block shape={shape} />
-            <span className="bb-piece-label">{label(blockKinds[shape].label)}{secondary(blockKinds[shape].label)}</span>
+            {remaining > 1 && <b className="bb-count" aria-hidden="true">×{remaining}</b>}
           </DragItem>
         </div>;
       })}</div>

@@ -64,7 +64,7 @@ export default function ColorHarborBoard({ level, paused, onProgress, onFeedback
       </button>)}
     </div>
     <div key={boat.id} className="harbor-vessel" data-sail={boat.target}
-      style={{ '--arrival-x': ((destination + .5) * 100 / docks.length) + '%' } as CSSProperties}>
+      style={{ '--arrival': (destination + .5) / docks.length } as CSSProperties}>
       <GameImage src={'/games/color-match/boat-' + boat.target + '.webp'} width={384} height={384}
         alt={pick({ th: 'เรือใบสี' + boat.label.th, en: boat.label.en + ' sailboat' })} unoptimized draggable={false} />
     </div>

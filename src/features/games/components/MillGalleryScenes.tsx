@@ -10,13 +10,13 @@ function Coin({ x, y, size = 55 }: { x: number; y: number; size?: number }) {
   return <image href={coin} x={x-size/2} y={y-size/2} width={size} height={size}/>;
 }
 
-export function MillScene({ target, count, staged, turns, phase, cover, load, open }: {
-  target: number; count: number; staged: number; turns: number; phase: MillPhase; cover?: boolean; load?: () => void; open?: () => void;
+export function MillScene({ target, count, staged, turns, phase, cover }: {
+  target: number; count: number; staged: number; turns: number; phase: MillPhase; cover?: boolean;
 }) {
   const rolling = phase === 'roll';
   const positions = Array.from({length:staged}, (_, i) => ({x:512-i*47, y:144-i*12.4}));
-  return <svg className="machine-theatre mill-view" viewBox={cover?'70 27 880 330':'0 0 1000 385'} preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} aria-hidden="true">
-    <image href={art+'counting-mill.webp'} width="1000" height="385"/>
+  return <svg className="machine-theatre mill-view" viewBox={cover?'70 -10 880 400':'0 -57.5 1000 500'} preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} aria-hidden="true">
+    <image href={art+'counting-mill.webp'} y="-57.5" width="1000" height="500"/>
     <text className="mill-digits" x="841" y="126" textAnchor="middle" fill="#fff1cc" fontSize="46" fontWeight="800">{count} / {target || '…'}</text>
     <g className="mill-wheel" style={{transform:'rotate('+turns*90+'deg)'}}>
       <image href={art+'mill-wheel.webp'} x="64" y="123" width="172" height="172"/>
@@ -38,8 +38,6 @@ export function MillScene({ target, count, staged, turns, phase, cover, load, op
           {i<count && <Coin x={x} y={y} size={42}/>}</g>;
       })}
     </g>
-    {load && <circle className="machine-hotspot" cx="150" cy="204" r="87" onClick={load}/>}
-    {open && <rect className="machine-hotspot" x="495" y="88" width="126" height="133" onClick={open}/>}
   </svg>;
 }
 
@@ -50,18 +48,17 @@ function ObjectInCase({ id, x, y, size }: {id: Exhibit['id']; x: number; y: numb
   </g>;
 }
 
-export function GalleryScene({ exhibits, index, photos, phase, cover, move, shoot }: {
+export function GalleryScene({ exhibits, index, photos, phase, cover }: {
   exhibits: readonly Exhibit[]; index: number; photos: readonly Exhibit[]; phase: string; cover?: boolean;
-  move?: (delta: number) => void; shoot?: () => void;
 }) {
   const clip=useId(), display=useId();
   const spacing=1000/3;
-  return <svg className="machine-theatre gallery-view" viewBox={cover?'160 12 680 350':'0 0 1000 385'} preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} aria-hidden="true">
+  return <svg className="machine-theatre gallery-view" viewBox={cover?'160 -10 680 400':'0 -57.5 1000 500'} preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} aria-hidden="true">
     <defs>
       <clipPath id={clip}><circle cx="500" cy="185" r="112"/></clipPath>
       <g id={display}>
         <g className="gallery-track" style={{ transform:'translateX('+(-index*spacing)+'px)' }}>
-          {Array.from({length:Math.ceil(exhibits.length/3)+2},(_,j)=><image key={j} href={art+'discovery-gallery.webp'} x={(j-1)*1000+spacing} width="1001" height="385"/>)}
+          {Array.from({length:Math.ceil(exhibits.length/3)+2},(_,j)=><image key={j} href={art+'discovery-gallery.webp'} x={(j-1)*1000+spacing} y="-57.5" width="1002" height="500"/>)}
           {exhibits.map((object,i)=><g key={object.id}>
             <ellipse cx={500+i*spacing} cy="237" rx="65" ry="11" fill="#453b32" opacity=".26"/>
             <ObjectInCase id={object.id} x={500+i*spacing} y={178} size={144}/>
@@ -83,10 +80,6 @@ export function GalleryScene({ exhibits, index, photos, phase, cover, move, shoo
         </g>
       </g>)}
     </g>
-    {move && index>0 && <rect className="machine-hotspot" x="15" y="75" width="325" height="220" onClick={()=>move(-1)}/>}
-    {move && index<exhibits.length-1 && <rect className="machine-hotspot" x="660" y="75" width="325" height="220" onClick={()=>move(1)}/>}
-    {shoot && <><circle className="machine-hotspot" cx="500" cy="185" r="109" onClick={shoot}/>
-      <rect className="machine-hotspot" x="575" y="34" width="81" height="77" onClick={shoot}/></>}
   </svg>;
 }
 

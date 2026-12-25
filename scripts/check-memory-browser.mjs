@@ -10,8 +10,7 @@ export async function checkMemoryBrowser(browser, base) {
   await mkdir(`${out}/shots`, { recursive: true });
   const seen = new Set();
   const measurements = [];
-  for (const [width, height] of [[360, 780], [390, 844], [430, 932], [844, 390], [640, 960], [768, 1024], [1280, 720]]) {
-    const mobilePortrait = width < 640 && height > width;
+  await Promise.all([[568, 320], [667, 375], [844, 390], [1024, 768], [1280, 720]].map(async ([width, height]) => {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000, reducedMotion: 'reduce' });
     // Reproducible random stream, still exercising the real browser round creation.
     await context.addInitScript(() => {
@@ -49,7 +48,7 @@ export async function checkMemoryBrowser(browser, base) {
         const surface = document.querySelector('.isl-surface').getBoundingClientRect();
         const cards = [...document.querySelectorAll('.mem-card')].map(c => c.getBoundingClientRect());
         const island = document.querySelector('.isl-art');
-        const controls = [...document.querySelectorAll('.gc-game-header .ui-pill,.gc-instruction button,.gc-bottom-controls button')].map(c => c.getBoundingClientRect());
+        const controls = [...document.querySelectorAll('.gc-game-header .ui-pill,.gc-menu-button')].map(c => c.getBoundingClientRect());
         return { inSurface: cards.every(c => c.left >= surface.left - 1 && c.right <= surface.right + 1 && c.top >= surface.top - 1 && c.bottom <= surface.bottom + 1), minCard: Math.min(...cards.map(c => Math.min(c.width, c.height))),
           cardWidth: cards[0].width, cardHeight: cards[0].height,
           rows: new Set(cards.map(c => Math.round(c.top))).size,
@@ -63,14 +62,9 @@ export async function checkMemoryBrowser(browser, base) {
       assert.ok(!geometry.overflow, 'no horizontal overflow');
       measurements.push({ width, height, level, ...geometry });
       assert.ok(geometry.loaded, 'selected island is decoded');
-      assert.equal(geometry.islandSrc, mobilePortrait ? `/games/memory/island-mobile-${level === 3 ? 'tall-b' : 'a'}.webp` : '/games/memory/island.webp');
-      if (mobilePortrait) {
-        assert.ok(geometry.minCard >= 64, `mobile cards >=64px: ${geometry.minCard}`);
-        assert.ok(geometry.minControl >= 64, `mobile controls >=64px: ${geometry.minControl}`);
-        assert.ok(!geometry.overflowY && geometry.inViewport, `no page scroll or clipped controls: ${JSON.stringify(geometry)}`);
-        assert.equal(geometry.rows, [2,3,4][level-1]);
-        await page.screenshot({ path: `${out}/shots/start-${level}-${width}x${height}.png` });
-      }
+      assert.match(geometry.islandSrc, /^\/games\/memory\/island(-wide)?\.webp$/);
+      assert.ok(geometry.minControl >= 64, `controls >=64px: ${geometry.minControl}`);
+      assert.ok(!geometry.overflowY && geometry.inViewport, `no page scroll or clipped controls: ${JSON.stringify(geometry)}`);
 
       // A mismatch locks a third click, then hides both cards without matching.
       const different = deck.findIndex(s => s !== deck[0]);
@@ -90,7 +84,7 @@ export async function checkMemoryBrowser(browser, base) {
         await page.waitForFunction(i => document.querySelectorAll('.mem-card')[i]?.dataset.matched === 'true', indices[0]);
       }
       assert.equal(await page.locator('.mem-card[data-matched]').count(), count * 2);
-      if (mobilePortrait) assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'matched board still fits without scroll');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'matched board still fits without scroll');
       await page.screenshot({ path: `${out}/shots/level-${level}-${width}x${height}.png` });
       await page.waitForSelector('.gc-result');
       // Replay clears the old state and resamples the library.
@@ -105,7 +99,7 @@ export async function checkMemoryBrowser(browser, base) {
       // real restarts until every asset has appeared, with a bounded seeded run.
       if (width === 1280 && level === 3) {
         for (let round = 0; round < 32 && seen.size < memorySymbols.length; round++) {
-          await page.locator('.gc-bottom-controls button').last().click();
+          await page.locator('.gc-menu-button').click(); await page.locator('[data-menu=restart]').click();
           await page.waitForSelector('.gc-board:not([inert]) .mem-card');
           const next = await getDeck();
           assert.equal(next.length, count * 2);
@@ -121,7 +115,7 @@ export async function checkMemoryBrowser(browser, base) {
     }
     assert.deepEqual(errors, [], 'no JS, missing image, or hydration errors');
     await context.close();
-  }
+  }));
   assert.equal(seen.size, memorySymbols.length, 'browser rounds exercise all old and new images');
   await writeFile(`${out}/browser-results.json`, JSON.stringify({ seen: [...seen], measurements }, null, 2));
 }

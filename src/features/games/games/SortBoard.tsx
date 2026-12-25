@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useDict } from '@/i18n/LocaleProvider';
-import { CraneScene } from '../components/ToyMachineScenes';
-import { MachineLabel, useMachineStep } from '../components/MachineControls';
+import { bayPosition, CraneScene } from '../components/ToyMachineScenes';
+import { SceneButton, useMachineStep } from '../components/MachineControls';
+import { WorkshopStage } from '../components/WorkshopStage';
 import type { PlayProps } from '../components/GameShell';
 import { boardContent } from '../data/content';
 import { shuffle } from '../engine/rules';
@@ -59,21 +60,15 @@ export default function SortBoard({ level, paused, onTap, onProgress, onFeedback
     if (!paused && phase === 'aligned') { onTap(); setPhase('lower'); }
   }
   const instruction = miss ? retry : phase === 'aligned' ? ready : choose[level - 1];
-  return <div className="toy-machine quay-game" data-phase={phase} data-load={item.id}>
-    <div className="machine-status" role="status"><span className="machine-light" aria-hidden="true"/><span><MachineLabel label={instruction}/></span></div>
-    <CraneScene item={item} targets={stock.targets} cargo={stock.items.slice(0, delivered)} destination={destination}
-      lowered={phase === 'lower' || phase === 'release' || phase === 'pickup'} released={previousLoad} level={level} onBay={changeBay && !paused ? drive : undefined} onLower={phase === 'aligned' && !paused ? release : undefined}/>
-    <div className="machine-console crane-console">
-      <div className="machine-bays" role="group" aria-label={pick(choose[level - 1])}>
-        {stock.targets.map((target, i) => <button type="button" key={target.id} data-bay={target.id} aria-pressed={destination === i} disabled={paused} aria-disabled={!changeBay || paused} onClick={() => drive(i)}>
-          <svg aria-hidden="true" viewBox="0 0 50 50"><image href={target.visual!.value} x={(1-(target.visual!.size ?? 1))*25} y={(1-(target.visual!.size ?? 1))*25} width={(target.visual!.size ?? 1)*50} height={(target.visual!.size ?? 1)*50}/></svg>
-          <span><MachineLabel label={target.label}/></span>
-        </button>)}
-      </div>
-      <button type="button" className="machine-actuate" data-action="lower" disabled={paused} aria-disabled={paused || phase !== 'aligned'} onClick={release}>
-        <span aria-hidden="true">↓</span><span><MachineLabel label={lower}/></span>
-      </button>
-    </div>
+  const lowered = phase === 'lower' || phase === 'release' || phase === 'pickup';
+  const crane = destination === null ? 133 : bayPosition(destination, stock.targets.length);
+  return <div className="quay-game toy-scene" data-phase={phase} data-load={item.id}>
+    <WorkshopStage slug="sort" art={'/games/toy-machines/' + (stock.targets.length === 2 ? 'quay-two' : 'quay') + '.webp'} message={instruction}>
+      <CraneScene item={item} targets={stock.targets} cargo={stock.items.slice(0, delivered)} destination={destination} lowered={lowered} released={previousLoad} level={level}/>
+      {stock.targets.map((target, i) => <SceneButton key={target.id} data-bay={target.id} x={bayPosition(i, stock.targets.length)} y={338} w={stock.targets.length === 2 ? 230 : 214} h={210} aria-pressed={destination === i} disabled={paused}
+        ready={changeBay && !paused} onPress={() => destination === i ? release() : drive(i)} tag={target.label}/>)}
+      <SceneButton data-action="lower" x={crane} y={158} w={150} h={206} disabled={paused} ready={!paused && phase === 'aligned'} cue={phase === 'aligned'} onPress={release} tag={phase === 'aligned' ? lower : undefined} aria-label={pick(lower)}/>
+    </WorkshopStage>
     <p className="sr-only" aria-live="polite">{pick(item.label)} · {delivered} / {stock.items.length}</p>
   </div>;
 }

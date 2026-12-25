@@ -126,7 +126,7 @@ try {
           assert.equal(await controls.getAttribute('data-water'),'1');
           await press('drain');await part('open').tap();await waitForRest();
         }else{
-          await controls.tap({position:{x:12,y:8}});await controls.tap({position:{x:12,y:8}});
+          await controls.tap({position:{x:110,y:210}});await controls.tap({position:{x:110,y:210}});
           await hint('drain').waitFor();
           await part('fill').tap();await waitForRest();await hint('drain').waitFor();
           for(const action of ['drain','drain','open','fill','fill','open'])await press(action);
@@ -237,7 +237,7 @@ try {
           if(j<machine.goals.length-1)await page.waitForFunction(()=>document.querySelector('.ws-action')?.disabled===false);
         }
       }
-      await page.locator('.gc-result').waitFor();console.log(slug,level,'passed');
+      await page.locator('.gc-result').waitFor();console.log(slug,level,'passed');if(level===1)await page.screenshot({path:out+'/'+slug+'-done.png'});
       if(level<3)await page.locator('.gc-result-actions .gc-primary').click();
     }
     await page.goto(base+'/en/games/'+slug);

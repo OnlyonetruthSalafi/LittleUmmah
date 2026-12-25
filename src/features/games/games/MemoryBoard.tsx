@@ -2,7 +2,7 @@
 import { fmt } from '@/i18n/dict';
 import { useDict } from '@/i18n/LocaleProvider';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameImage as Image } from '../components/GameImage';
 import { createMemoryFromPool, flipCard, memoryMatches, settleMemory } from '../engine/rules';
 import { IslandBoard } from '../components/diorama/IslandBoard';
@@ -38,6 +38,7 @@ export default function MemoryBoard({ paused, level, onProgress, onFeedback, onC
           key={card.id}
           ref={i === 0 ? firstCard : undefined}
           className="mem-card"
+          style={{ '--i': i } as CSSProperties}
           data-shown={shown || undefined}
           data-matched={matched || undefined}
           aria-label={shown ? `${pick(symbol)}${pickSub(symbol) ? ` / ${pickSub(symbol)}` : ''}${matched ? t.games.memory.matched : ''}` : fmt(t.games.memory.card, { index: i + 1 })}

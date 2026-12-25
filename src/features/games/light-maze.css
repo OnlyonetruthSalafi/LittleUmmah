@@ -192,3 +192,11 @@
   .gc-focus[data-game='light-maze'][data-status='complete'] .gc-result-actions { margin-top: 10px; gap: 10px; }
 }
 
+
+/* เวทีชนขอบจอทั้งสี่ด้าน รวมแถบกันกล้อง (25 ธ.ค. 2026) ปุ่มยังอยู่ในพื้นที่ปลอดภัย */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gc-focus[data-game='light-maze'][data-status='playing'] .lm-stage {
+    inset: -8px calc(-8px - var(--gc-safe-right, 0px)) -8px calc(-8px - var(--gc-safe-left, 0px)); border-radius: 0;
+  }
+  .gc-focus[data-game='light-maze'][data-status='playing'] .lm-hud { left: calc(92px + var(--gc-safe-left, 0px)); top: 22px; }
+}
