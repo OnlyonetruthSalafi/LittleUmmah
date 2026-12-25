@@ -14,6 +14,10 @@ export default function manifest(): MetadataRoute.Manifest {
     // src/app/globals.css: --color-sky-deep and --color-sky-pale.
     theme_color: "#4fa8e8",
     background_color: "#eaf6ff",
-    icons: [{ src: "/Character/welcome.webp", sizes: "400x400", type: "image/webp", purpose: "any" }],
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

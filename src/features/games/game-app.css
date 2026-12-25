@@ -1,0 +1,114 @@
+/*
+  เกาะเกมให้ความรู้สึกแบบแอป (เจ้าของโปรเจกต์สั่ง 25 ธ.ค. 2026)
+  .gc-host ครอบทั้งล็อบบี้และทุกเกม (games/layout.tsx) กฎในไฟล์นี้จึงไม่กระทบหน้าอื่นของเว็บ
+*/
+.gc-host {
+  display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; width: 100%;
+  background: var(--color-sky-pale);
+  /* แตะค้างหรือแตะรัวไม่ขึ้นแถบเลือกข้อความ ไม่ซูมจากการแตะสองที (ถ่างนิ้วซูมยังได้) */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.gc-host :is(input, textarea, select) { user-select: text; -webkit-user-select: text; }
+.gc-host img { -webkit-user-drag: none; }
+.gc-host > * { flex-shrink: 0; }
+.gc-host[data-expanded] {
+  position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100dvh;
+  overflow: hidden auto; overscroll-behavior: none;
+}
+html:has(.gc-host[data-expanded]) { overflow: hidden; }
+/* ลากลงแล้วหน้าไม่รีเฟรช ปัดขอบแล้วจอไม่เด้ง */
+html:has(.gc-host) { overscroll-behavior: none; }
+
+/* ── ฉากเปิดเกม: ขึ้นทันทีที่แตะการ์ด ระหว่างรอหน้าเกม ── */
+.gl-launch {
+  position: fixed; inset: 0; z-index: 1100; display: grid; place-content: center; justify-items: center; gap: 10px;
+  background: linear-gradient(#cfeeff8c, #eaf6ffbf), url('/games/hub/game-hub-bg.webp') center / cover;
+  color: #123a72; text-align: center; animation: gl-launch-in 160ms ease-out 90ms both;
+}
+.gl-launch-art { position: relative; width: min(46dvh, 60vw); aspect-ratio: 1; overflow: hidden; border-radius: 28px; }
+.gl-launch-art .gc-diorama { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-launch strong { text-shadow: 0 0 10px #fff, 0 0 4px #fff; font: 800 clamp(24px, 6dvh, 44px)/1.3 var(--font-display), sans-serif; }
+.gl-launch small { display: block; font-size: 16px; font-weight: 600; }
+.gl-launch-bar { width: min(260px, 60vw); height: 12px; overflow: hidden; border-radius: 99px; background: #fff; border: 2px solid #9cc7e6; }
+.gl-launch-bar::before { content: ''; display: block; height: 100%; width: 40%; border-radius: 99px; background: #f7bd35; }
+@keyframes gl-launch-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gl-launch-bar::before { animation: gl-launch-bar 1.1s ease-in-out infinite; }
+  .gl-launch-art { animation: gl-launch-pop 260ms ease-out 90ms both; }
+  .gc-viewport > main { animation: gc-scene-in 260ms ease-out backwards; }
+}
+@keyframes gl-launch-bar { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@keyframes gl-launch-pop { from { transform: scale(.82); } }
+@keyframes gc-scene-in { from { opacity: 0; } }
+
+/* กระดานกำลังโหลด */
+.gc-loading { display: grid; place-items: center; gap: 8px; min-height: 40dvh; margin: 0; align-content: center; font-weight: 800; color: #123a72; text-align: center; }
+.gc-loading .gl-launch-bar { margin: 0 auto; }
+
+/* ── หน้าจบด่าน: ฉากฉลองเต็มจอ เกาะของเกมนั้นกับครูนูรีซ้าย ปุ่มไปต่อใหญ่ปุ่มเดียวขวา ── */
+.gc-result-art, .gc-result-levels { display: none; }
+.gc-result-levels span {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid #fff; border-radius: 50%;
+  background: #dcebf4; color: #17364d; font: 800 18px/1 var(--font-display), sans-serif; box-shadow: 0 3px 0 #a9c4d6;
+}
+.gc-result-levels span[data-passed] { background: #0f766e; color: #fff; box-shadow: 0 3px 0 #094d47; }
+/* หัวข้อรับโฟกัสจากโค้ดเพื่อให้ screen reader อ่าน ไม่ใช่ปุ่ม — ใช้เส้นใต้ทองแทนกรอบสี่เหลี่ยม */
+.gc-world .gc-result h2:focus-visible { outline: none; text-decoration: underline 5px #d98a06; text-underline-offset: 7px; }
+/* ด่านสุดท้าย ไม่มี "ด่านต่อไป" ปุ่มเลือกเกมใหม่จึงเป็นปุ่มหลัก */
+.gc-world .gc-result:not(:has(.ls-out)) .gc-result-actions:not(:has(.gc-primary)) > a {
+  border-color: var(--ctl-gold-edge); background: var(--color-sun); color: var(--color-sun-ink); box-shadow: 0 5px 0 var(--ctl-gold-lip), var(--shadow-soft);
+}
+.gc-world .gc-result:not(:has(.ls-out)) .gc-result-actions:not(:has(.gc-primary)) > a small { color: var(--color-sun-ink); }
+@media (orientation: landscape) {
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) {
+    position: absolute; inset: 0; margin: auto; width: 100%; max-width: 1240px; height: 100%; max-height: 720px; padding: 0 72px 0 8px;
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(264px, 1fr); grid-template-rows: 1fr auto auto auto auto 1fr;
+    column-gap: clamp(14px, 3vw, 48px); align-items: center; justify-items: start; background: none; border: 0; box-shadow: none; text-align: left;
+  }
+  .gc-focus[data-game][data-status='complete'] .gc-play-container { position: relative; height: 100%; min-height: calc(var(--gc-height, 100dvh) - 24px); }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > .gc-result-art {
+    position: relative; display: block; grid-area: 1 / 1 / -1 / 2; justify-self: center; height: min(86%, 46vw); aspect-ratio: 1; max-width: 100%; margin: 0; overflow: hidden; border-radius: 32px;
+  }
+  .gc-result-art .gc-diorama { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > img {
+    grid-area: 1 / 1 / -1 / 2; align-self: end; justify-self: start; z-index: 1; width: auto; height: min(56%, 25vw); max-height: none; margin: 0 0 1%;
+  }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > :is(h2, p, .gc-result-levels, .gc-result-actions) { grid-column: 2; margin: 0; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > h2 { grid-row: 2; color: #123a72; font-size: clamp(24px, 3.2vw, 46px); font-weight: 800; line-height: 1.3; text-shadow: 0 0 10px #fff, 0 0 4px #fff; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > p { grid-row: 3; font-weight: 600; text-shadow: 0 0 8px #fff, 0 0 3px #fff; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > .gc-result-levels { grid-row: 4; display: flex; gap: 10px; margin-block: clamp(6px, 2dvh, 18px); }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) > .gc-result-actions {
+    grid-row: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; width: 100%; max-width: 440px;
+  }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) .gc-result-actions > * { min-height: 64px; padding: 4px 8px; font-size: clamp(14px, 1.7vw, 19px); }
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) .gc-result-actions > .gc-primary,
+  .gc-focus[data-game][data-status='complete'] .gc-result:not(:has(.ls-out)) .gc-result-actions:not(:has(.gc-primary)) > a {
+    grid-column: 1 / -1; order: -1; min-height: 72px; font-size: clamp(20px, 2.6vw, 30px);
+  }
+}
+/* ดาวหมดหลังจบด่าน: ป้ายชวนไปเรียนต้องเห็นครบในจอเตี้ย เลื่อนได้ถ้ายังไม่พอ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gc-focus[data-game][data-status='complete'] .gc-play-container { position: relative; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) {
+    position: absolute; inset: 0 76px; display: block; width: auto; max-width: none; height: 100%; margin: 0; padding: 4px 0; overflow: hidden auto; background: none; border: 0; box-shadow: none; text-align: center;
+  }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) > :is(img, p) { display: none; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out { max-width: 640px; margin: 4px auto; padding: 8px 10px; gap: 4px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out p { margin: 0; font-size: 14px; line-height: 1.35; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out-title small { display: inline; margin-left: 6px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out-title svg { width: 26px; height: 26px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-learn { margin-top: 4px; gap: 6px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .gc-result-actions { justify-content: center; margin-top: 6px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .gc-result-actions > * { flex: 0 1 240px; }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) > h2 { margin: 0; padding: 0; font-size: 19px; line-height: 1.4; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out > p:not(.ls-out-title) small { display: none; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) { inset: 0 62px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-out { padding: 6px; }
+  .gc-focus[data-game][data-status='complete'] .gc-result:has(.ls-out) .ls-learn { gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gc-result-art { animation: gl-launch-pop 420ms cubic-bezier(.2, .9, .3, 1.2) backwards; }
+}

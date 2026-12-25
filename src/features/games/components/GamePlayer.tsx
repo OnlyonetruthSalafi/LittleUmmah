@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import type { PlayProps } from './GameShell';
 import type { GameDefinition, GameSlug } from '../data/catalog';
 import { GameShell } from './GameShell';
-function Loading() { const { t, sub } = useDict(); return <p role="status">{t.games.player.loading} {sub && <span lang="en">{sub.games.player.loading}</span>}</p>; }
+function Loading() { const { t, sub } = useDict(); return <p role="status" className="gc-loading"><span className="gl-launch-bar" aria-hidden="true" /><span>{t.games.player.loading} {sub && <span lang="en">{sub.games.player.loading}</span>}</span></p>; }
 const SortBoard = dynamic(() => import('../games/SortBoard'), { loading: Loading });
 const MatchingBoard = dynamic(() => import('../games/MatchingBoard'), { loading: Loading });
 const CanalLockBoard = dynamic(() => import('../games/CanalLockBoard'), { loading: Loading });

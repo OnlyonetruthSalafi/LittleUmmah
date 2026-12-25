@@ -24,11 +24,11 @@ export function ObjectArt({ visual, recessed = false }: { visual: Visual; recess
 
 /** large = ภาพหลักของหน้าเลือกด่าน (LCP): โหลดทันทีด้วยลำดับสูง — คู่มือ Next 16 ให้ใช้ loading/fetchPriority แทน preload
  *  sizes: กรอบภาพเกาะของหน้าที่เรียกใช้ (CSS px) — ค่าเริ่มต้นของ large คือฉาก VoiceIntro ที่เกาะกว้างเกือบเต็มจอ */
-export function Thumbnail({ slug, large = false, sizes }: { slug: GameSlug; large?: boolean; sizes?: string }) {
+export function Thumbnail({ slug, large = false, eager = false, sizes }: { slug: GameSlug; large?: boolean; eager?: boolean; sizes?: string }) {
   if (slug === 'coin-box' || slug === 'find-object') return <div className="gc-diorama machine-cover" aria-hidden="true"><WorkshopPreview slug={slug} cover/></div>;
   if (slug === 'sort' || slug === 'arabic-match') return <div className="gc-diorama machine-cover" aria-hidden="true"><MachinePostcard slug={slug} cover/></div>;
   return <div className="gc-diorama" aria-hidden="true">
     <Image src={slug === 'marble-run' ? marbleRunCover.src : `/games/hub/${slug}.webp`} alt="" fill sizes={sizes ?? (large ? '(max-width: 639px) 85vw, 480px' : '(max-width: 639px) 46vw, (max-width: 1000px) 31vw, 290px')}
-      {...(large ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {})} />
+      {...(large ? { loading: 'eager' as const, fetchPriority: 'high' as const } : eager ? { loading: 'eager' as const } : {})} />
   </div>;
 }

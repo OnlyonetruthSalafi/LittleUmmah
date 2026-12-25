@@ -1,214 +1,224 @@
-/* เกาะเกมตามแบบสองหมวด ใช้เฉพาะ gh-* ไม่เปลี่ยนกระดานเกม
-   ink / พื้นครีม-เขียว >12:1, ink-soft >6:1, ขาว / teal >=5.19:1 */
-.gh-page small { display:block }
-.gh-page svg { flex-shrink:0 }
-.gh-page :focus-visible { outline:4px solid #123a72; outline-offset:4px }
-.gh-total-stars svg { width:32px; height:32px }
-.gh-utility { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px }
-.gh-total-stars { display:flex; align-items:center; gap:9px; background:#fff7df; border:2px solid white; padding:6px 18px; border-radius:22px; min-height:60px }
-.gh-total-stars b { font-size:18px }
-.gh-total-stars small { font-size:11px; color:var(--color-ink-soft) }
-/* คอลัมน์ Hero เท่ากัน ใช้ภาพเกาะเดิมเต็มฝั่งขวา */
-.gh-hero {
-  position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  align-items:center; gap:12px; min-height:430px; padding:24px 24px 20px 36px;
-  border:3px solid white; border-radius:32px; box-shadow:var(--shadow-soft);
-  background:linear-gradient(90deg,#edf9fff2,#edf9ffb3 46%,#edf9ff08 72%),url('/games/hub/game-hub-bg.webp') center/cover;
+/*
+  ล็อบบี้เกม (/games) — จอเดียวแบบแอป
+  แนวนอน/แท็บเล็ต/PC: แถวการ์ดปัดซ้ายขวา · มือถือแนวตั้ง: ตารางเลื่อนลง แถบปุ่มค้างบน
+  ink บนพื้นขาว >12:1, ink-soft >6:1, ขาวบนเขียว ≥5.19:1, น้ำตาลบนทอง ≥7:1
+*/
+.gl-lobby {
+  --gl-left: max(12px, env(safe-area-inset-left, 0px)); --gl-right: max(12px, env(safe-area-inset-right, 0px));
+  position: relative; isolation: isolate; overflow-x: clip; color: var(--color-ink);
+  background: linear-gradient(#eaf6ff00 60%, #eaf6ff80), url('/games/hub/game-hub-bg.webp') center / cover;
 }
-.gh-hero-copy { position:relative; z-index:1; min-width:0 }
-.gh-hero h1 {
-  color:#123a72; font-size:72px; line-height:1.2; font-weight:800;
-  text-shadow:-3px -3px white,3px -3px white,-3px 3px white,3px 3px white,-3px 0 white,3px 0 white,0 -3px white,0 3px white,0 6px 14px #1e5fbf2e;
+.gl-lobby small { display: block; }
+.gl-lobby svg { flex-shrink: 0; }
+.gl-lobby :focus-visible { outline: 4px solid #123a72; outline-offset: 3px; }
+.gl-stage:focus { outline: none; }
+/* แถบเมนูทดสอบ (เฉพาะเครื่องพัฒนา) อยู่ใต้ล็อบบี้ ไม่ดันจอแรกให้เพี้ยน */
+body:has(.gl-lobby) > [data-game-test-controls] { order: 1; }
+.gc-host[data-expanded] .gl-below { display: none; }
+
+.gl-stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; min-height: 300px; }
+
+/* ── แถบปุ่มบน ── */
+.gl-hud { z-index: 6; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top, 0px)) var(--gl-right) 8px var(--gl-left); }
+.gl-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.gl-hud .ui-pill { padding: 8px; }
+.gl-hud .ui-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gl-hud .ls-badge { min-height: 56px; padding: 4px 12px; flex-wrap: nowrap; border-radius: 99px; }
+.gl-hud .ls-badge .ls-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gl-hud .ls-badge strong { font-size: 17px; white-space: nowrap; }
+.gl-tabs { display: flex; gap: 8px; min-width: 0; }
+.gh-category-button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 4px 14px 4px 8px;
+  border: 3px solid #fff; border-radius: 20px; font-size: 17px; font-weight: 800; line-height: 1.25; text-align: left; white-space: nowrap;
+  transition: box-shadow 200ms ease-out, transform 200ms ease-out;
 }
-.gh-hero h1 [lang=en] { display:block; margin-top:4px; font:800 42px/1.15 var(--font-display); color:#975008; text-shadow:0 2px white }
-.gh-intro { margin-top:14px; font-size:18px; color:#123a72 }
-.gh-intro [lang=en] { display:block; font-size:14px; margin-top:2px }
-.gh-category-jumps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:24px }
-.gh-category-button { display:flex; align-items:center; gap:8px; padding:10px 12px 10px 7px; border:3px solid white; border-radius:22px; min-height:88px; font-size:22px; font-weight:800; line-height:1.35; box-shadow:0 5px 0 #cf9b31,var(--shadow-soft) }
-.gh-category-button>span { min-width:0 }
-.gh-category-button>svg { width:44px; height:44px }
-.gh-category-button .gh-arrow { width:18px; height:22px; margin-left:auto }
-.gh-category-button small { font-size:12px; font-weight:600; margin-top:2px }
-.gh-category-button.gh-gold,.gh-gold .gh-category-label { background:linear-gradient(#ffdb70,#f7bd35); color:#4a2600 }
-.gh-category-button.gh-teal,.gh-teal .gh-category-label { background:linear-gradient(#0f7a71,#0b6259); color:white }
-.gh-category-button.gh-teal { box-shadow:0 5px 0 #094d47,var(--shadow-soft) }
-.gh-hero-scene { position:relative; width:100%; height:460px }
-.gh-hero-island { position:absolute; width:100%; height:100%; right:0; bottom:0; object-fit:contain; filter:drop-shadow(0 14px 12px #14538930) }
-/* สัดส่วนหมวดและการ์ดตาม .mrl-section / .mrl-card */
-.gh-section { padding:22px 24px 26px; border-radius:28px; margin-top:28px; box-shadow:var(--shadow-soft); scroll-margin-top:20px }
-.gh-section.gh-gold { background:#fdf4e1 }
-.gh-section.gh-teal { background:#e1f3ec }
-.gh-section-head { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-bottom:18px }
-.gh-category-label { display:flex; align-items:center; gap:8px; padding:8px 20px 8px 12px; border-radius:999px; font-size:26px; line-height:1.25; font-weight:800; white-space:nowrap; box-shadow:var(--shadow-soft) }
-.gh-category-label>svg { width:46px; height:46px }
-.gh-category-label small { font-size:13px; font-weight:600; line-height:1.4; margin-top:3px }
-.gh-section-desc { flex:1 1 220px; font-size:15px; font-weight:600 }
-.gh-section-desc [lang=en] { display:block; color:var(--color-ink-soft); font-size:12px; font-weight:400; margin-top:3px }
-.gh-category-progress { display:flex; gap:9px; align-items:center; background:white; border-radius:20px; padding:12px 16px; min-width:216px; box-shadow:var(--shadow-soft) }
-.gh-category-progress svg { width:36px; height:36px }
-.gh-category-progress strong { font-size:15px }
-.gh-category-progress small { font-size:12px; color:var(--color-ink-soft) }
-.gh-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px }
-.gh-grid>li { display:flex; min-width:0 }
-.gh-card { width:100%; display:flex; flex-direction:column; padding:8px 8px 10px; border:3px solid white; border-radius:24px; background:white; text-align:center; box-shadow:var(--shadow-soft); transition:box-shadow 200ms ease-out }
-.gh-card-art { position:relative; display:block; aspect-ratio:4/3; overflow:hidden; border-radius:18px; background:#eaf6ff; transition:transform 200ms ease-out }
-.gh-card-art img { width:100%; height:100%; object-fit:contain }
+.gh-category-button svg { width: 34px; height: 34px; }
+.gh-category-button small { font-size: 11px; font-weight: 600; }
+.gh-category-button.gh-gold, .gh-gold .gl-shelf-name { background: linear-gradient(#ffdb70, #f7bd35); color: #4a2600; }
+.gh-category-button.gh-teal, .gh-teal .gl-shelf-name { background: linear-gradient(#0f7a71, #0b6259); color: #fff; }
+.gh-category-button.gh-gold { box-shadow: 0 5px 0 #cf9b31, var(--shadow-soft); }
+.gh-category-button.gh-teal { box-shadow: 0 5px 0 #094d47, var(--shadow-soft); }
+/* หมวดที่กำลังดู: กรอบน้ำเงิน + ลูกศรชี้ลงหาแถวเกม ไม่ใช้สีอย่างเดียว */
+.gh-category-button { position: relative; }
+.gh-category-button[aria-current] { border-color: #123a72; }
+.gh-category-button[aria-current]::after { content: ''; position: absolute; bottom: -13px; left: 50%; width: 18px; height: 10px; margin-left: -9px; background: #123a72; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.gh-category-button[data-guided] { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #f7bd35, var(--shadow-float); }
 
-
-
-
-
-#age-game-marble-run .gh-age { left:auto; right:5px; }
-.gh-age { position:absolute; top:7px; left:7px; display:inline-block; padding:2px 8px; border:1px solid #d6e7f1; border-radius:999px; background:#f2f6f9; color:var(--color-ink-soft); font-size:11px; line-height:1.5; font-weight:600; white-space:nowrap }
-.gh-card-copy { display:block; padding-top:10px }
-.gh-card-title { display:block; color:var(--color-ink); font-size:18px; line-height:1.3; font-weight:800 }
-.gh-card-en { display:block; color:var(--color-ink-soft); font-size:13px; font-weight:500; margin-top:2px }
-.gh-card-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:auto; padding:10px 4px 0 }
-.gh-card-stars { display:flex; align-items:center; gap:6px; color:var(--color-ink); font-size:15px; font-weight:700 }
-.gh-card-stars svg { width:24px; height:24px }
-.gh-card-play { width:44px; height:44px; color:#e08c0b }
-.gh-teal .gh-card-play { color:#0f766e }
-
-@media(max-width:1023px) {
-.gh-hero { padding:24px; gap:12px }
-.gh-hero h1 { font-size:56px }
-.gh-hero h1 [lang=en] { font-size:34px }
-.gh-hero-scene { height:360px }
-.gh-category-jumps { grid-template-columns:1fr }
-.gh-category-button { min-height:72px; font-size:21px }
-.gh-category-progress { margin-left:auto }
-.gh-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+/* ── แถวเกม ── */
+.gl-strip {
+  --gl-gap: 14px; position: relative; display: flex; gap: var(--gl-gap); min-height: 0; padding: 6px var(--gl-right) 16px var(--gl-left);
+  overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gl-left);
+  scrollbar-width: none; container-type: size;
 }
+.gl-strip::-webkit-scrollbar { display: none; }
+.gh-section { display: flex; flex: none; height: 100%; }
+/* ชื่อหมวดเห็นอยู่บนปุ่มแล้ว ในแถวจึงเหลือไว้ให้ screen reader */
+.gl-shelf-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gh-grid { --gl-rows: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--gl-rows), minmax(0, 1fr)); gap: var(--gl-gap); height: 100%; }
+/* กว้างตามความสูงที่เหลือ การ์ดจึงเต็มจอทุกเครื่อง และใบถัดไปโผล่มาครึ่งใบให้รู้ว่าปัดได้ */
+.gh-grid > li { --gl-h: calc((100cqh - (var(--gl-rows) - 1) * var(--gl-gap)) / var(--gl-rows)); width: calc(var(--gl-h) * .8); min-width: 0; scroll-snap-align: start; }
 
-@media(max-width:599px) {
-/* Hero มือถือสูงกว่ากว้างเสมอ (หัวข้อ + ปุ่ม + ฉากเกาะ) cover จึงใช้แค่แถบกลางของภาพ — ส่งฉบับตัดกลาง สเกลเดิม (ดู interiors.css) */
-.gh-hero { display:block; min-height:0; padding:20px 16px 12px; border-radius:26px; background:linear-gradient(#edf9ffe6,#edf9ff30),url('/games/hub/game-hub-bg-square.webp') center/cover }
-.gh-hero h1 { font-size:48px }
-.gh-hero h1 [lang=en] { font-size:30px }
-.gh-intro { font-size:15px; margin-top:10px }
-.gh-intro [lang=en] { font-size:12px }
-.gh-category-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:18px; gap:8px }
-.gh-category-button { padding:9px 5px; gap:4px; border-width:2px; border-radius:17px; font-size:16px; min-height:78px }
-.gh-category-button>svg { width:29px; height:29px }
-.gh-category-button .gh-arrow { width:13px; height:16px }
-.gh-category-button small { font-size:10px }
-.gh-hero-scene { height:auto; aspect-ratio:1.4; margin-top:14px }
-.gh-section { padding:18px 10px 20px; margin-top:20px; border-radius:25px }
-.gh-section-head { gap:10px 6px; margin-bottom:14px }
-.gh-category-label { order:1; font-size:20px; padding:8px 11px 8px 6px; gap:4px }
-.gh-category-label>svg { width:34px; height:34px }
-.gh-category-label small { font-size:11px }
-.gh-category-progress { order:2; flex:1; min-width:128px; padding:9px 7px; gap:4px }
-.gh-category-progress>svg { width:22px; height:22px }
-.gh-category-progress strong { font-size:11px; white-space:nowrap }
-.gh-category-progress small { font-size:9px }
-.gh-section-desc { order:3; flex-basis:100%; min-width:0; font-size:13px; padding:0 3px }
-.gh-section-desc [lang=en] { font-size:11px }
-.gh-grid { gap:12px 10px }
-.gh-card { padding:5px 5px 8px; border-radius:20px }
-.gh-card-art { border-radius:14px }
-.gh-card-copy { padding-top:9px }
-.gh-card-title { font-size:18px; line-height:1.4 }
-.gh-card-en { font-size:11px }
-.gh-age { top:5px; left:5px; padding:2px 6px; font-size:10px }
-.gh-card-foot { padding:9px 1px 0 }
-.gh-card-stars { font-size:13px; gap:4px }
-.gh-card-stars svg { width:20px; height:20px }
-.gh-card-play { width:40px; height:40px }
+.gh-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; padding: 6px;
+  border: 0; border-radius: 26px; background: #fff; text-align: left; box-shadow: 0 6px 0 #a9cfe6, var(--shadow-soft); transition: box-shadow 200ms ease-out;
+}
+.gh-gold .gh-card { box-shadow: 0 6px 0 #e2a92c, var(--shadow-soft); }
+.gh-teal .gh-card { box-shadow: 0 6px 0 #0f766e, var(--shadow-soft); }
+.gh-card-art { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 21px; background: linear-gradient(#bfe6fb, #eefaff); transition: transform 200ms ease-out; }
+.gh-gold .gh-card-art { background: linear-gradient(#ffe9b0, #fff9e8); }
+.gh-teal .gh-card-art { background: linear-gradient(#b9e8df, #effbf8); }
+.gh-card-art .gc-diorama { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gh-card-art .gc-diorama img { width: 100%; height: 100%; object-fit: contain; }
+.gh-age { position: absolute; top: 6px; left: 6px; padding: 1px 8px; border-radius: 99px; background: #fffffff0; color: var(--color-ink); font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#age-game-marble-run .gh-age { left: auto; right: 6px; }
+.gh-card-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 58px; padding: 6px 2px 2px 8px; }
+.gh-card-copy > :first-child { min-width: 0; }
+.gh-card-title { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; }
+.gh-card-en { display: block; color: var(--color-ink-soft); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.gh-card-stars { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.gh-card-stars svg { width: 18px; height: 18px; }
+.gh-card-play { width: 42px; height: 42px; color: #c26a00; }
+.gh-teal .gh-card-play { color: #0f766e; }
+
+/* ── เกาะลึกลับ ใบใหญ่ท้ายแถว ── */
+.gl-vip { flex: none; height: 100%; width: calc(100cqh * 1.25); max-width: 78cqw; scroll-snap-align: start; }
+.gl-vip .gh-card { background: #0c2a4b; color: #fff; box-shadow: 0 6px 0 #a87b22, 0 0 0 3px #e9bc55 inset, var(--shadow-soft); }
+.gl-vip-island { object-fit: cover; object-position: 62% 50%; }
+.gl-vip-cast { position: absolute; right: 3%; bottom: 3%; width: 80%; aspect-ratio: 3.4; display: flex; align-items: flex-end; justify-content: center; }
+.gl-vip-cast img { width: auto; object-fit: contain; margin-inline: -1%; filter: drop-shadow(0 6px 5px #0b274766); }
+.gl-vip-badge { display: flex; align-items: center; gap: 4px; background: #ffe08f; color: #43280a; font-size: 13px; }
+.gl-vip-badge small { display: none; }
+.gl-vip .gh-card-title { font-size: 21px; color: #fff; }
+.gl-vip .gh-card-title small { color: #ffe08f; font-size: 13px; }
+.gl-vip-go { padding: 6px 16px; border-radius: 16px; background: linear-gradient(#ffe08f, #f7bd35); color: #43280a; font-weight: 800; line-height: 1.25; }
+.gl-vip-go small { font-size: 11px; color: #43280a; }
+.gl-more { display: grid; align-items: center; flex: none; }
+
+/* ── ต้อนรับ: ชื่อเกาะกับครูนูรี ── */
+.gl-welcome { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; width: clamp(140px, 100cqh * .56, 260px); height: 100%; scroll-snap-align: start; }
+.gl-welcome h1 {
+  z-index: 1; color: #123a72; font-size: clamp(30px, 13cqh, 62px); font-weight: 800; line-height: 1.2; text-align: center;
+  text-shadow: -2px -2px #fff, 2px -2px #fff, -2px 2px #fff, 2px 2px #fff, 0 -3px #fff, 0 3px #fff, -3px 0 #fff, 3px 0 #fff, 0 6px 14px #1e5fbf2e;
+}
+.gl-welcome h1 [lang=en] { display: block; color: #7a3f00; font: 800 .56em/1.2 var(--font-display); }
+.gl-welcome .ls-hub-hint { z-index: 1; max-width: 100%; margin: 6px 0 0; padding: 6px 10px; font-size: 14px; line-height: 1.35; }
+.gl-welcome .ls-hub-hint > svg { width: 24px; height: 24px; }
+.gl-welcome .ls-hub-hint > .ls-copy { flex: 1; min-width: 0; }
+@media (orientation: landscape) {
+  .gl-welcome:has(.ls-hub-hint) { width: 216px; }
+  .gl-welcome:has(.ls-button) { justify-content: center; }
+  .gl-welcome .ls-hub-hint { flex-direction: column; flex-wrap: nowrap; gap: 6px; width: 100%; text-align: center; }
+  .gl-welcome .ls-hub-hint > .ls-copy { flex: none; }
+  .gl-welcome .ls-hub-hint > .ls-button { width: 100%; padding: 6px; font-size: 15px; line-height: 1.3; }
+  .gl-welcome:has(.ls-button) h1 [lang=en], .gl-welcome:has(.ls-button) .gh-guide { display: none; }
 }
 
-.gh-hero { overflow:clip }
-.gh-card-art .gc-diorama { position:absolute; width:75%; height:100%; inset:0 12.5% }
-.gh-card-art .gc-art-letters { font-size:clamp(18px,2.5vw,30px) }
-.gh-card { min-width:0 }
-.gh-card-en { overflow-wrap:anywhere }
-.gh-category-button { transition:box-shadow 200ms ease-out,transform 200ms ease-out }
-.gh-category-button[data-guided] { box-shadow:0 0 0 4px #fff,0 0 0 7px #f7bd35,var(--shadow-float) }
-.gh-card:active,.gh-category-button:active { box-shadow:var(--shadow-float) }
-@media(hover:hover) {
-  .gh-card:hover,.gh-category-button:hover { box-shadow:var(--shadow-float) }
+/* ครูนูรี ใช้ท่าและจังหวะเดียวกับ MoralHero reduced motion ไม่มี transform */
+.gh-guide { position: relative; flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; aspect-ratio: 1; margin-top: auto; padding: 0; border: 0; border-radius: 24px; background: none; cursor: pointer; filter: drop-shadow(0 10px 10px #1e5fbf40); }
+.gh-guide-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; opacity: 0; }
+.gh-guide[data-pose=stand] .gh-guide-stand, .gh-guide[data-pose=point] .gh-guide-point, .gh-guide[data-pose=wave] .gh-guide-wave-1 { opacity: 1; }
+.gh-guide[data-phone] .gh-guide-frame { opacity: 0; animation: none; }
+.gh-guide[data-phone] .gh-phone-landscape { opacity: 1; }
+.gh-guide:active { filter: brightness(1.12) drop-shadow(0 6px 6px #1e5fbf59); }
+.gh-bubble {
+  position: absolute; z-index: 7; bottom: 24px; left: calc(var(--gl-left) + clamp(140px, 38dvh, 260px)); width: min(380px, 52vw); padding: 12px 16px;
+  border: 3px solid #cfe3f1; border-radius: 22px 22px 22px 6px; background: #fff; box-shadow: var(--shadow-float); font-size: 15px; font-weight: 700; line-height: 1.45;
+  visibility: hidden; opacity: 0; pointer-events: none;
 }
-@media(prefers-reduced-motion:no-preference) {
-  @media(hover:hover) {
-    .gh-card:hover .gh-card-art { transform:translateY(-4px) scale(1.03) }
-    .gh-category-button:hover { transform:translateY(-2px) }
+.gh-bubble[data-show] { visibility: visible; opacity: 1; transition: opacity 200ms ease-out; }
+.gh-bubble [lang=en] { margin-top: 4px; color: var(--color-ink-soft); font-size: 12px; font-weight: 400; }
+
+/* ลูกศรสำหรับเมาส์ */
+.gl-arrow { position: absolute; z-index: 5; top: 58%; display: none; }
+.gl-arrow-back { left: 10px; }
+.gl-arrow-back svg { rotate: 180deg; }
+.gl-arrow-next { right: 10px; }
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) { .gl-arrow:not([hidden]) { display: inline-grid; } }
+
+/* จอกว้างพอ: ป้ายปุ่มกลับมา */
+@media (min-width: 900px) {
+  .gl-hud .gl-home { padding: 8px 20px 8px 8px; }
+  .gl-hud .gl-home .ui-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .gl-hud .ls-badge .ls-copy { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .gl-hud .ls-badge { border-radius: 20px; font-size: 14px; line-height: 1.25; }
+}
+/* แท็บเล็ตและ PC สูงพอสำหรับสองแถว */
+@media (min-height: 600px) and (min-width: 768px) {
+  .gh-grid { --gl-rows: 2; }
+  .gl-strip { --gl-gap: 18px; padding-bottom: 24px; }
+  .gl-vip { width: calc(100cqh * .72); }
+  .gl-welcome { width: clamp(200px, 34cqh, 300px); }
+  .gl-welcome h1 { font-size: 54px; }
+  .gh-guide { flex: none; width: 100%; }
+  .gh-bubble { left: calc(var(--gl-left) + 290px); bottom: 90px; font-size: 17px; }
+  .gh-card-title { font-size: 19px; }
+}
+/* มือถือแนวนอนจอเล็ก */
+@media (max-width: 700px) and (orientation: landscape) {
+  .gl-hud { gap: 6px; } .gl-tools, .gl-tabs { gap: 6px; }
+  .gh-category-button { padding: 4px 8px 4px 5px; font-size: 14px; gap: 3px; border-radius: 17px; }
+  .gh-category-button svg { width: 26px; height: 26px; }
+  .gh-category-button small { font-size: 10px; }
+  .gl-hud .ls-badge { padding: 4px 8px; gap: 3px; }
+  .gl-hud .ls-badge svg { width: 26px; height: 26px; }
+  .gl-hud .ls-badge strong { font-size: 14px; }
+  .gh-card-title { font-size: 15px; }
+  .gh-card-copy { min-height: 50px; }
+  .gh-card-play { width: 34px; height: 34px; }
+  .gh-bubble { font-size: 13px; padding: 8px 12px; } .gh-bubble [lang=en] { display: none; }
+}
+
+/* ── มือถือ/แท็บเล็ตแนวตั้ง: ตารางเลื่อนลง ── */
+@media (orientation: portrait) {
+  .gl-stage { display: block; height: auto; min-height: 100dvh; }
+  .gl-lobby { background: linear-gradient(#eaf6ff30, #eaf6ffb0), url('/games/hub/game-hub-bg-narrow.webp') top center / 100% auto #bfe6fb; }
+  .gl-hud { position: sticky; top: 0; flex-wrap: wrap; row-gap: 8px; padding-bottom: 10px; background: linear-gradient(#8fd2f7f2 80%, #8fd2f700); }
+  .gl-tabs { order: 1; flex: 1 0 100%; }
+  .gh-category-button { flex: 1; min-width: 0; }
+  .gl-strip { display: block; overflow: visible; container-type: inline-size; padding-top: 0; }
+  .gl-strip > * + * { margin-top: 18px; }
+  .gl-welcome { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: auto; height: auto; }
+  .gl-welcome h1 { flex: 1; font-size: clamp(34px, 11vw, 60px); text-align: left; }
+  .gl-welcome:has(.ls-hub-hint) { width: auto; }
+  .gl-welcome .ls-hub-hint { order: 1; flex: 1 0 100%; font-size: 16px; }
+  .gh-guide { flex: none; width: clamp(104px, 32vw, 190px); }
+  .gh-section { display: block; height: auto; scroll-margin-top: 156px; }
+  .gl-shelf-name { position: static; width: max-content; height: auto; overflow: visible; clip-path: none; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 5px 18px 5px 8px; border-radius: 99px; font-size: 19px; font-weight: 800; line-height: 1.25; }
+  .gl-shelf-name svg { width: 32px; height: 32px; } .gl-shelf-name small { font-size: 11px; font-weight: 600; }
+  .gh-grid { display: grid; grid-auto-flow: row; grid-template: none / repeat(2, minmax(0, 1fr)); height: auto; }
+  .gh-grid > li { width: auto; aspect-ratio: .82; scroll-margin-top: 170px; }
+  .gl-vip { width: auto; max-width: none; height: auto; aspect-ratio: 1.25; }
+  .gh-bubble { position: fixed; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); width: auto; border-radius: 22px; }
+  .gh-card-play { width: 34px; height: 34px; }
+  .gh-card-title { font-size: 16px; }
+}
+@media (orientation: portrait) and (min-width: 640px) {
+  .gh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gh-card-title { font-size: 20px; } .gh-card-play { width: 44px; height: 44px; }
+  .gl-vip { aspect-ratio: 1.9; }
+}
+
+/* ── กด/ชี้: ภาพขยับ ข้อความนิ่ง (AGENTS ข้อ 2.1) ── */
+.gh-card:active, .gh-category-button:active { box-shadow: var(--shadow-float); }
+@media (hover: hover) { .gh-card:hover, .gh-category-button:hover { box-shadow: 0 6px 0 #1e5fbf, var(--shadow-float); } }
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .gh-card:hover .gh-card-art { transform: translateY(-4px) scale(1.03); }
+    .gh-category-button:hover { transform: translateY(-2px); }
   }
-  .gh-card:active .gh-card-art,.gh-category-button:active { transform:scale(.98); transition-duration:75ms }
-  .gh-category-button[data-guided] { transform:translateY(-2px) }
+  .gh-card:active .gh-card-art, .gh-category-button:active { transform: scale(.98); transition-duration: 75ms; }
+  .gh-guide { transition: transform 1300ms cubic-bezier(.3, .7, .3, 1), filter 200ms ease-out; }
+  .gh-guide[data-phase=off] { transform: translateX(-250%); transition: none; }
+  .gh-guide[data-pose=wave]:not([data-phone]) .gh-guide-wave-1 { animation: gh-wave-a 1600ms steps(1, end) 1 both; }
+  .gh-guide[data-pose=wave]:not([data-phone]) .gh-guide-wave-2 { animation: gh-wave-b 1600ms steps(1, end) 1 both; }
+  .gh-guide[data-phone] .gh-phone-portrait { animation: gh-phone-a 4800ms steps(1, end) 1 both; }
+  .gh-guide[data-phone] .gh-phone-landscape { animation: gh-phone-b 4800ms steps(1, end) 1 both; }
 }
-/* หุ่นใช้ท่าและจังหวะเดียวกับ MoralHero แต่กำหนดตำแหน่งพักด้วยขนาดจริง
-   reduced motion จึงไม่มี transform ทั้งตอนพักและตอนพูด */
-.gh-guide { position:absolute; right:0; bottom:0; width:124px; aspect-ratio:1; padding:0; border:0; border-radius:24px; background:none; z-index:2; cursor:pointer; filter:drop-shadow(0 10px 10px #1e5fbf40) }
-.gh-guide-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0 }
-.gh-guide[data-pose=stand] .gh-guide-stand,.gh-guide[data-pose=point] .gh-guide-point,.gh-guide[data-pose=wave] .gh-guide-wave-1 { opacity:1 }
-.gh-guide[data-phone] .gh-guide-frame { opacity:0; animation:none }
-.gh-guide[data-phone] .gh-phone-landscape { opacity:1 }
-.gh-guide:active { filter:brightness(1.12) drop-shadow(0 6px 6px #1e5fbf59) }
-@media(hover:hover) { .gh-guide:hover { filter:drop-shadow(0 14px 14px #1e5fbf66) } }
-.gh-bubble { position:absolute; top:0; right:0; z-index:3; width:min(100%,360px); padding:12px 16px; border:3px solid #cfe3f1; border-radius:22px; background:#fff; box-shadow:var(--shadow-float); font-size:14px; line-height:1.45; font-weight:600; visibility:hidden; opacity:0; transition:opacity 200ms ease-out,visibility 0s linear 200ms; pointer-events:none }
-.gh-bubble[data-show] { visibility:visible; opacity:1; transition:opacity 200ms ease-out }
-.gh-bubble [lang=en] { font-size:12px; color:var(--color-ink-soft); margin-top:4px; font-weight:400 }
-@media(prefers-reduced-motion:no-preference) {
-  .gh-guide { transform-origin:bottom right; transition:transform 1300ms cubic-bezier(.3,.7,.3,1),filter 200ms ease-out }
-  .gh-guide[data-phase=off] { transform:translateX(250%); transition:none }
-  .gh-guide[data-phase=tour] { transform:translateX(-90%) scale(1.6) }
-  .gh-guide[data-pose=wave]:not([data-phone]) .gh-guide-wave-1 { animation:gh-wave-a 1600ms steps(1,end) 1 both }
-  .gh-guide[data-pose=wave]:not([data-phone]) .gh-guide-wave-2 { animation:gh-wave-b 1600ms steps(1,end) 1 both }
-  .gh-guide[data-phone] .gh-phone-portrait { animation:gh-phone-a 4800ms steps(1,end) 1 both }
-  .gh-guide[data-phone] .gh-phone-landscape { animation:gh-phone-b 4800ms steps(1,end) 1 both }
-}
-@keyframes gh-wave-a { 0%,25%,50%,75%,100% { opacity:1 } 12.5%,37.5%,62.5%,87.5% { opacity:0 } }
-@keyframes gh-wave-b { 0%,25%,50%,75%,100% { opacity:0 } 12.5%,37.5%,62.5%,87.5% { opacity:1 } }
+@keyframes gh-wave-a { 0%, 25%, 50%, 75%, 100% { opacity: 1; } 12.5%, 37.5%, 62.5%, 87.5% { opacity: 0; } }
+@keyframes gh-wave-b { 0%, 25%, 50%, 75%, 100% { opacity: 0; } 12.5%, 37.5%, 62.5%, 87.5% { opacity: 1; } }
 /* แนวตั้ง -> แนวนอน สามรอบ แล้วค้างแนวนอนจนจบจังหวะแรก */
-@keyframes gh-phone-a { 0%,33.333%,66.666% { opacity:1 } 16.666%,50%,83.333%,100% { opacity:0 } }
-@keyframes gh-phone-b { 0%,33.333%,66.666% { opacity:0 } 16.666%,50%,83.333%,100% { opacity:1 } }
-@media(max-width:1023px) { .gh-guide { width:104px } }
-@media(max-width:599px) {
-  .gh-guide { width:88px }
-  .gh-bubble { padding:7px 9px; font-size:12px; border-radius:16px; width:100% }
-  .gh-bubble [lang=en] { font-size:10px }
-  .gh-total-stars { padding:5px 10px; min-height:54px }
-  .gh-total-stars svg { width:25px; height:25px }
-  .gh-total-stars b { font-size:15px }
-  .gh-category-button { overflow-wrap:anywhere }
-}
-/* จอแคบ: กรอบภาพสูงขึ้นเกือบเท่าสัดส่วนเกาะ และบอลลูนเหลือบรรทัดไทย (อังกฤษไว้ให้ screen reader) บอลลูนจะได้ไม่บังท่าหมุนมือถือของหุ่น */
-@media(max-width:599px) {
-  .gh-hero-scene { aspect-ratio:1.1 }
-  .gh-bubble { width:100% }
-}
-@media(max-width:479px) {
-  .gh-bubble [lang=en] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-}
-@media(max-width:599px) and (prefers-reduced-motion:no-preference) {
-  .gh-guide[data-phase=tour] { transform:translateX(-70%) scale(1.3) }
-}
-/* มือถือแนวนอน: หุ่นแนะนำให้หมุนจอ จึงต้องเห็นปุ่มหมวดเร็วและเห็นการ์ดหลายใบต่อจอ */
-@media(max-height:500px) and (min-width:600px) {
-  .gh-hero { min-height:0; padding:12px 16px 10px 22px }
-  .gh-hero h1 { font-size:40px; line-height:1.15 }
-  .gh-hero h1 [lang=en] { font-size:22px; margin-top:0 }
-  .gh-intro { margin-top:4px; font-size:14px }
-  .gh-intro [lang=en] { display:none }
-  .gh-hero-scene { height:190px }
-  .gh-category-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
-  .gh-category-button { min-height:64px; padding:6px 8px 6px 5px; font-size:17px; gap:4px }
-  .gh-category-button>svg { width:32px; height:32px }
-  .gh-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
-  .gh-card-title { font-size:16px }
-  .gh-guide { width:80px }
-  .gh-bubble { font-size:12px; padding:6px 10px; width:100% }
-  .gh-bubble [lang=en] { display:none }
-}
-@media(max-height:500px) and (min-width:600px) and (prefers-reduced-motion:no-preference) {
-  .gh-guide[data-phase=tour] { transform:translateX(-60%) scale(1.2) }
-}
-/* จอ 320px: ปุ่มกลับหน้าแรกและปุ่มหมวดไม่ตัดคำ */
-@media(max-width:359px) {
-  .gh-total-stars small { display:none }
-  .gh-category-button { font-size:15px }
-  .gh-category-button>svg { width:24px; height:24px }
-}
+@keyframes gh-phone-a { 0%, 33.333%, 66.666% { opacity: 1; } 16.666%, 50%, 83.333%, 100% { opacity: 0; } }
+@keyframes gh-phone-b { 0%, 33.333%, 66.666% { opacity: 0; } 16.666%, 50%, 83.333%, 100% { opacity: 1; } }
 
 /* การ์ดเกมที่กำลังเตรียม: บอกด้วยรูปแม่กุญแจ + ข้อความ ไม่ใช้สีอย่างเดียว ไม่ทำเทาเพราะยังอยากให้เด็กเห็นของเล่นชัด */
 .gh-card-soon { cursor:pointer; font:inherit; color:inherit; min-height:64px }
@@ -233,5 +243,3 @@
   .gh-soon-dialog p { margin-top:4px; font-size:14px }
   .gh-soon-dialog .gc-button { margin-top:8px }
 }
-/* มือถือแคบ: Hero สูงกว่ากว้างเกิน 1.33 เท่า (วัด 320–480px: 0.59–0.65) ใช้แถบกลาง 768×1024 ได้โดยภาพที่เห็นเท่าเดิม */
-@media(max-width:479px) { .gh-hero { background-image:linear-gradient(#edf9ffe6,#edf9ff30),url('/games/hub/game-hub-bg-narrow.webp') } }

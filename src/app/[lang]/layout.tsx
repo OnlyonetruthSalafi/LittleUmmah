@@ -34,6 +34,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: { default: t.seo.homeTitle, template: t.layout.titleTemplate },
     description: t.seo.description,
     manifest: "/manifest.webmanifest",
+    // เปิดจากหน้าจอโฮมของ iPhone/iPad แล้วไม่มีแถบเบราว์เซอร์
+    appleWebApp: { capable: true, title: "Little Ummah", statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
   return lang === "th" ? metadata : { ...metadata, robots: { index: false, follow: false } };
 }

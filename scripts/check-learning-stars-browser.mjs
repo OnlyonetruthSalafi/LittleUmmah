@@ -24,6 +24,20 @@ const goto=async path=>{await page.goto(base+path);await page.locator('main,arti
 const state=()=>page.evaluate(()=>({stars:JSON.parse(localStorage.getItem('lu-ls-stars')),time:JSON.parse(localStorage.getItem('lu-ls-time')),settings:JSON.parse(localStorage.getItem('lu-settings'))}));
 const shot1=async n=>{await fs.mkdir(`${out}/shots/fix1`,{recursive:true});await page.screenshot({path:`${out}/shots/fix1/${n}-1280x720.png`,fullPage:false});};
 const start=async()=>{await page.locator('.gc-adventure-start').click();await advance(5000);};
+// บทเรียนเป็นวิดีโอจริง: เร่ง 8 เท่าแล้วดูจนจบ กดเล่นต่อทุกจุดหยุด (ดาวให้เมื่อดูเกิน 90%)
+async function watchFilm() {
+  await page.locator('.mrl-card').first().click();
+  await page.locator('.mrl-film-bigplay').click();
+  const end=Date.now()+60000;
+  for(;;) {
+    const v=await page.evaluate(()=>{const v=document.querySelector('.mrl-film-turn')?null:document.querySelector('dialog[open] video');if(v){v.playbackRate=8;}return v?{ended:v.ended,at:v.currentTime,error:v.error?.message}:null;});
+    if(v?.ended) break;
+    if(v?.error||Date.now()>end) throw new Error('film did not finish '+JSON.stringify(v));
+    if(await page.locator('.mrl-film-said').count()) await page.locator('.mrl-film-said').click();
+    await advance(200);
+  }
+  await advance(500);
+}
 async function solve() {
   const deck=await page.locator('.mem-face-front img').evaluateAll(imgs=>imgs.map(i=>{const u=new URL(i.src,location.href);return u.searchParams.get('url')||u.pathname;}));
   for(const src of new Set(deck)) {
@@ -44,7 +58,7 @@ try {
   await start();check('first daily round is free',(await state()).stars.balance===3);
   await solve();check('pass consumes round credit',!(await state()).stars.activeRound);
   await page.locator('.gc-result-actions button').last().click();await advance(5000);check('next round spends one star',(await state()).stars.balance===2);
-  await page.locator('.gc-bottom-controls button').last().click();await advance(5000);check('restart keeps credit',(await state()).stars.balance===2);
+  await page.locator('.gc-menu-button').click(); await page.locator('[data-menu=restart]').click();await advance(5000);check('restart keeps credit',(await state()).stars.balance===2);
   await goto('/games');await goto('/games/memory');await start();check('exit and return keeps credit',(await state()).stars.balance===2);
   await solve();await page.locator('.gc-result-actions button').last().click();await advance(5000);check('new passed round requires another star',(await state()).stars.balance===1);
   await goto('/games');await goto('/games/memory');await start();
@@ -56,10 +70,9 @@ try {
   await page.locator('[data-ls-lock=stars]').waitFor();check('empty-stars screen tells the child to go learn first',(await page.locator('[data-ls-lock=stars]').textContent()).includes('ไปเรียนที่เกาะเรียนรู้เพื่อเก็บดาวก่อน'));check('empty stars show Nuri, 5 learning islands and a parent button',await page.locator('[data-ls-lock=stars] .ls-learn-tile').count()===5&&await page.locator('[data-ls-lock=stars] .ls-button').count()===1);
   // Real lesson finish, muted narration advances by its built-in reading durations.
   await goto('/learn/moral');
-  await page.locator('.mrl-card').first().click();
-  for(let i=0;i<30;i++) await advance(10000);
+  await watchFilm();
   check('moral lesson awards one star',(await state()).stars.balance===1);
-  await goto('/learn/moral');await page.locator('.mrl-card').first().click();for(let i=0;i<30;i++) await advance(10000);
+  await goto('/learn/moral');await watchFilm();
   check('same lesson same day does not award again',(await state()).stars.balance===1);
   await goto('/parents/settings');await page.getByRole('switch').nth(1).click();await gate(true);
   await page.locator('#ls-minutes').selectOption('15');await advance(20);
@@ -69,7 +82,7 @@ try {
   console.log("warning-state", JSON.stringify(await state()));
   check('two minute warning is recorded',(await state()).time.warned);
   await advance(2*60000);check('limit mid-level allows completion',await page.locator('[data-ls-lock=time]').count()===0);
-  await page.getByRole('button',{name:/เริ่มใหม่/}).click();await advance(5000);check('restart during grace does not lock',await page.locator('[data-ls-lock=time]').count()===0);
+  await page.locator('.gc-menu-button').click();await page.locator('[data-menu=restart]').click();await advance(5000);check('restart during grace does not lock',await page.locator('[data-ls-lock=time]').count()===0);
   await solve();await page.locator('[data-ls-lock=time]').waitFor();check('time locks after level passes',true);
   await page.getByRole('button',{name:/สำหรับผู้ปกครอง/}).click();await advance(20);
   if(await page.locator('#ls-answer').count()) await gate();
@@ -107,7 +120,7 @@ try {
   await entryCtx.addInitScript(()=>{localStorage.setItem('little-ummah:sound','off');localStorage.setItem('lu-settings',JSON.stringify({starsEnabled:true,timeEnabled:false,minutes:15,seeded:true}));localStorage.setItem('lu-ls-stars',JSON.stringify({balance:0,earnedDay:'2026-11-10',earned:[],activeRound:false,freeDay:'2026-11-10'}));});
   const ep=await entryCtx.newPage();await ep.clock.install({time:new Date(2026,10,10,12)});await ep.clock.pauseAt(new Date(2026,10,10,12,0,1));
   for(const game of games.filter(g=>g.enabled)) {
-    await ep.goto(base+'/games/'+game.slug);await ep.locator('.gc-start-3d,.gc-adventure-start,.lmt-skip').first().click();
+    await ep.goto(base+'/games/'+game.slug);await ep.locator('.gc-start-3d,.gc-adventure-start,.harbor-start,.pz-studio-start,.lmt-skip').first().click();
     await ep.locator('[data-ls-lock=stars]').waitFor();
     check(`direct ${game.slug} entry denies empty stars before countdown/fullscreen`,await ep.locator('.gc-countdown').count()===0&&!await ep.evaluate(()=>!!document.fullscreenElement));
   }
@@ -124,7 +137,7 @@ try {
   const bp=await broken.newPage();await bp.clock.install();await bp.goto(base+'/games/memory');await bp.locator('.gc-adventure-start').click();await bp.clock.runFor(5000);
   check('storage failure allows unlimited play',await bp.locator('[data-status=playing]').count()===1&&await bp.locator('[data-ls-lock]').count()===0);await broken.close();
   // Each screenshot is an independently seeded visual state; flow assertions above use real controls.
-  for(const [width,height] of [[360,780],[390,844],[844,390],[768,1024],[1280,720]]) {
+  for(const [width,height] of [[360,780],[390,844],[568,320],[844,390],[768,1024],[1024,768],[1280,720]]) {
     const ctx=await browser.newContext({viewport:{width,height},hasTouch:width<1000,reducedMotion:'reduce'});
     const p=await ctx.newPage();await p.clock.install({time:new Date(2026,10,10,12)});await p.clock.pauseAt(new Date(2026,10,10,12,0,1));
     await p.goto(base+'/parents');
@@ -136,6 +149,8 @@ try {
     },mode);};
     const shot=async(name)=>{await p.clock.runFor(200); await p.screenshot({path:`${out}/shots/${name}-${width}x${height}.png`,fullPage:true}); const m=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,buttons:[...document.querySelectorAll('.ls-button,.ls-learn-tile,.ls-input,.ls-settings select')].filter(e=>e.getClientRects().length).map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,parent:!!e.closest('.ls-parent')}))}));check(`${name} ${width}x${height}: no horizontal overflow`,!m.overflow);for(const b of m.buttons)check(`${name} button ${b.parent?48:64}px`,Math.min(b.w,b.h)>=(b.parent?48:64)-.5);};
     await set('free');await p.goto(base+'/games');await shot('hub');
+    // เกมเล่นแนวนอนอย่างเดียว แนวตั้งขึ้นหน้าให้หมุนจอ จึงตรวจเฉพาะหน้าเกาะและหน้าผู้ปกครอง
+    if(width>height) {
     for(const mode of ['free','star','credit']) {await set(mode);await p.goto(base+'/games/memory');await shot('intro-'+mode);}
     await set('empty');await p.goto(base+'/games/memory');await p.locator('.gc-adventure-start').click();await shot('empty');
     await p.getByRole('button',{name:/สำหรับผู้ปกครอง/}).click();await shot('parent-gate');
@@ -146,6 +161,8 @@ try {
       await p.clock.runFor(2000);check(`result-out panel ${width}x${height}`,await p.locator('[data-ls-out]').isVisible());await shot('fix1/result-out'); }
     await set('time');await p.goto(base+'/games/memory');await shot('time');
     if(width===844) { await p.locator('[data-ls-lock=time] h2').click();await p.evaluate(()=>document.documentElement.requestFullscreen());check('overlay inside fullscreen element',await p.evaluate(()=>document.fullscreenElement.contains(document.querySelector('[data-ls-lock=time]'))));await shot('fullscreen-time');await p.evaluate(()=>document.exitFullscreen()); }
+    }
+    await set('free');
     for(const route of ['parents','parents/settings','parents/evidence']) {await p.goto(base+'/'+route);await shot(route.replaceAll('/','-'));}
     await ctx.close();
   }
