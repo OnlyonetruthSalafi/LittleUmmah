@@ -3,7 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 /*
   เลือกภาษาจาก URL (คู่มือ Next: guides/internationalization + file-conventions/proxy)
 
-  - next.config.ts จัดการ rewrite ภายในจาก /learn/moral ไปที่ /th/learn/moral
+  - rewrite ภายในจาก /learn/moral ไปที่ /th/learn/moral
+    บน Vercel ทำที่นี่: คำขอเปลี่ยนหน้า (RSC) กลายเป็น /games.rsc ก่อนถึงกฎใน next.config.ts ซึ่งข้ามพาธที่มีนามสกุล
+    จึงเคยได้ 404 แล้วทุกลิงก์โหลดใหม่ทั้งหน้า (ในเครื่องไม่เห็นอาการนี้)
+    ในเครื่องใช้กฎใน next.config.ts: next start -H 127.0.0.1 จะ redirect วนถ้า rewrite จาก proxy
   - /th/... ที่พิมพ์เข้ามาตรงๆ -> redirect ไป URL ไม่มี prefix ให้มีที่อยู่เดียวต่อหน้า
   - /en/... ผ่านไปตรงๆ
   - เลือกภาษาให้อัตโนมัติเฉพาะหน้าแรก "/" และเฉพาะเมื่อเบราว์เซอร์ไม่มีภาษาไทยในรายการเลย
@@ -57,7 +60,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 307);
   }
 
-  return NextResponse.next();
+  if (!process.env.VERCEL) return NextResponse.next();
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? "/th" : `/th${pathname}`;
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
